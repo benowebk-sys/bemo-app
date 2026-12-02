@@ -38,9 +38,9 @@ async fn run_ffmpeg(
     args: &[String],
     output: &Path,
 ) -> Result<(), String> {
-    let ffmpeg = bemo_core::core::dependencies::find_tool("ffmpeg")
+    let ffmpeg = bemo_core::core::dependencies::ensure_ffmpeg()
         .await
-        .ok_or_else(|| "ffmpeg unavailable".to_string())?;
+        .map_err(|_| "ffmpeg unavailable".to_string())?;
 
     let _ = app.emit("video-op-progress", "running");
 
@@ -73,9 +73,9 @@ pub async fn detect_shot_changes(
     threshold: Option<f64>,
 ) -> Result<Vec<f64>, String> {
     let input_path = ensure_input(&input)?;
-    let ffmpeg = bemo_core::core::dependencies::find_tool("ffmpeg")
+    let ffmpeg = bemo_core::core::dependencies::ensure_ffmpeg()
         .await
-        .ok_or_else(|| "ffmpeg unavailable".to_string())?;
+        .map_err(|_| "ffmpeg unavailable".to_string())?;
     let thr = threshold.unwrap_or(0.4).clamp(0.1, 0.9);
     let output = bemo_core::core::process::command(&ffmpeg)
         .arg("-i")
@@ -97,9 +97,9 @@ pub async fn detect_shot_changes(
 #[tauri::command]
 pub async fn waveform_peaks(input: String, buckets: Option<usize>) -> Result<Vec<f32>, String> {
     let input_path = ensure_input(&input)?;
-    let ffmpeg = bemo_core::core::dependencies::find_tool("ffmpeg")
+    let ffmpeg = bemo_core::core::dependencies::ensure_ffmpeg()
         .await
-        .ok_or_else(|| "ffmpeg unavailable".to_string())?;
+        .map_err(|_| "ffmpeg unavailable".to_string())?;
     let n = buckets.unwrap_or(2000).clamp(100, 20000);
     let output = bemo_core::core::process::command(&ffmpeg)
         .arg("-i")
@@ -135,9 +135,9 @@ pub struct SilenceEstimate {
 #[tauri::command]
 pub async fn video_op_silence_estimate(input: String) -> Result<SilenceEstimate, String> {
     let input_path = ensure_input(&input)?;
-    let ffmpeg = bemo_core::core::dependencies::find_tool("ffmpeg")
+    let ffmpeg = bemo_core::core::dependencies::ensure_ffmpeg()
         .await
-        .ok_or_else(|| "ffmpeg unavailable".to_string())?;
+        .map_err(|_| "ffmpeg unavailable".to_string())?;
 
     let total_us = bemo_core::core::ffmpeg::get_duration_us(&input_path)
         .await

@@ -101,9 +101,9 @@ pub async fn compute_silence_map(
         }
     }
 
-    let ffmpeg = crate::core::dependencies::find_tool("ffmpeg")
+    let ffmpeg = crate::core::dependencies::ensure_ffmpeg()
         .await
-        .ok_or_else(|| "FFmpeg nao encontrado. Instale em Config → Plugins.".to_string())?;
+        .map_err(|_| "FFmpeg nao encontrado. Instale em Config → Plugins.".to_string())?;
 
     let alvo = arquivo.clone();
     let stderr = tokio::task::spawn_blocking(move || {

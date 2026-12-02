@@ -290,6 +290,7 @@ pub async fn run(opts: SwitchOptions, progress: ProgressFn) -> anyhow::Result<Sw
 
     let has_clip = found.iter().any(|(_, c)| c.is_clip);
     let ffprobe = if opts.probe_clips && has_clip {
+        let _ = crate::core::dependencies::ensure_ffmpeg().await;
         crate::core::dependencies::find_tool("ffprobe").await
     } else {
         None

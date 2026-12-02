@@ -16,9 +16,7 @@ pub async fn is_ffmpeg_available() -> bool {
             return val;
         }
     }
-    let available = crate::core::dependencies::find_tool("ffmpeg")
-        .await
-        .is_some();
+    let available = crate::core::dependencies::ensure_ffmpeg().await.is_ok();
     if let Ok(mut cache) = FFMPEG_AVAILABLE_CACHE.write() {
         *cache = Some(available);
     }

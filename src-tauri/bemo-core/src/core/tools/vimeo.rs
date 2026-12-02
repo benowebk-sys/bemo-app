@@ -950,7 +950,7 @@ pub async fn backup(opts: &BackupOptions, progress: &ProgressFn) -> Result<Backu
     }
 
     // 2. baixar.
-    let ffmpeg = crate::core::dependencies::find_tool("ffmpeg").await;
+    let ffmpeg = crate::core::dependencies::ensure_ffmpeg().await.ok();
     let total = entries.len();
     let mut items: Vec<ItemResult> = Vec::with_capacity(total);
     let mut ok = 0usize;
@@ -1102,7 +1102,7 @@ pub async fn private(opts: &PrivateOptions, progress: &ProgressFn) -> Result<Pri
     let dest = PathBuf::from(&opts.dest);
     std::fs::create_dir_all(&dest)?;
     let bin = ytdlp_bin().await?;
-    let ffmpeg = crate::core::dependencies::find_tool("ffmpeg").await;
+    let ffmpeg = crate::core::dependencies::ensure_ffmpeg().await.ok();
     let cookies = cookie_file(opts.session_netscape.as_deref());
     let used_session = cookies.is_some();
     let secrets = secret_refs(opts.video_password.as_ref(), None);

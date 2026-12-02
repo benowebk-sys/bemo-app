@@ -467,7 +467,7 @@ pub async fn run(opts: &Options, progress: ProgressFn) -> Result<FavoritesResult
         let media_dir = dest.join(index_stem(&handle, &opts.source));
         std::fs::create_dir_all(&media_dir)?;
         let selector = super::format_selector(false, "best");
-        let ffmpeg = crate::core::dependencies::find_tool("ffmpeg").await;
+        let ffmpeg = crate::core::dependencies::ensure_ffmpeg().await.ok();
         let total = entries.len() as u64;
         for (i, e) in entries.iter_mut().enumerate() {
             report(

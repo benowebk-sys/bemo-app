@@ -321,7 +321,7 @@ pub async fn run(opts: &Options, progress: ProgressFn) -> Result<SoundResult> {
         "best" => "best",
         _ => "mp3",
     };
-    let ffmpeg = crate::core::dependencies::find_tool("ffmpeg").await;
+    let ffmpeg = crate::core::dependencies::ensure_ffmpeg().await.ok();
     let (client, _) = super::cookie_client(opts.session_netscape.as_deref())?;
     let pacer = Pacer::new(opts.delay_ms);
     let total = queue.len() as u64;

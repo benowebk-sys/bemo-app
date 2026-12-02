@@ -398,7 +398,7 @@ async fn run_ytdlp(
     let bin = crate::core::ytdlp::ensure_ytdlp()
         .await
         .map_err(|e| anyhow!("o yt-dlp não está disponível: {}", e))?;
-    let ffmpeg = crate::core::dependencies::find_tool("ffmpeg").await;
+    let ffmpeg = crate::core::dependencies::ensure_ffmpeg().await.ok();
     let args = ytdlp_args(
         url,
         dest,

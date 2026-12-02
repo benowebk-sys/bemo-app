@@ -91,9 +91,9 @@ async fn transcribe_via_audio(
     }
     let (_, src_path) = src.ok_or_else(|| "no audio".to_string())?;
 
-    let ffmpeg = bemo_core::core::dependencies::find_tool("ffmpeg")
+    let ffmpeg = bemo_core::core::dependencies::ensure_ffmpeg()
         .await
-        .ok_or_else(|| "ffmpeg unavailable".to_string())?;
+        .map_err(|_| "ffmpeg unavailable".to_string())?;
     let small = tmp.join("a16.mp3");
     let status = bemo_core::core::process::command(&ffmpeg)
         .arg("-y")

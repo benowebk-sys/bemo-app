@@ -182,7 +182,7 @@ pub async fn run(opts: &Options, progress: ProgressFn) -> Result<DownloadResult>
     }
 
     let selector = format_selector(opts.watermark, &opts.quality);
-    let ffmpeg = crate::core::dependencies::find_tool("ffmpeg").await;
+    let ffmpeg = crate::core::dependencies::ensure_ffmpeg().await.ok();
     let pacer = Pacer::new(opts.delay_ms);
     let total = queue.len() as u64;
     let mut items: Vec<ItemResult> = Vec::with_capacity(queue.len());
