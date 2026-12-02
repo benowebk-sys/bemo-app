@@ -31,7 +31,7 @@
   {:else}
     <header class="tools-category-head">
       {#if category.id === 'youtube'}
-        <img src="/icons/tube-64.png" alt="" class="tools-cat-hero-img" width="64" height="64" draggable="false" />
+        <img src="/icons/nav/tools-64.png" alt="" class="tools-cat-hero-img" width="64" height="64" draggable="false" />
       {:else}
         <ToolIcon icon={category.icon} from={category.from} to={category.to} via={category.via} size={72} />
       {/if}

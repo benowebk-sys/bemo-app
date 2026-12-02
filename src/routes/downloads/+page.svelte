@@ -700,7 +700,7 @@
     {:else if viewMode === "history"}
       <div class="history-view">
         <div class="history-hero-head">
-          <img src="/icons/history-64.png" alt="" class="downloads-head-icon" width="32" height="32" draggable="false" />
+          <img src="/icons/nav/downloads-64.png" alt="" class="downloads-head-icon" width="32" height="32" draggable="false" />
           <div class="history-hero-text">
             <h2 class="history-hero-title">{$t('downloads.view_history')}</h2>
           </div>
@@ -709,7 +709,7 @@
           <p class="history-empty">{$t('downloads.history_loading')}</p>
         {:else if historyEntries.length === 0}
           <div class="history-empty-state">
-            <img class="empty-state-art" src="/icons/history-64.png" alt="" width="72" height="72" draggable="false" />
+            <img class="empty-state-art" src="/icons/nav/downloads-64.png" alt="" width="72" height="72" draggable="false" />
             <p class="history-empty-text">{$t('downloads.history_empty')}</p>
           </div>
         {:else}

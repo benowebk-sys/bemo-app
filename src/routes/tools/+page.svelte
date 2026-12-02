@@ -55,7 +55,7 @@
 
 <section class="tools-hub">
   <header class="tools-head">
-    <img src="/icons/explore-64.png" alt="" class="tools-hero-icon" width="56" height="56" draggable="false" />
+    <img src="/icons/nav/tools-64.png" alt="" class="tools-hero-icon" width="56" height="56" draggable="false" />
     <div class="tools-identity">
       <h1>{$t("tools.hub.title")}</h1>
       <p class="tools-subtitle">{$t("tools.hub.subtitle")}</p>

@@ -151,7 +151,8 @@ const SETTINGS = {
   last_download_options: { mode: "auto", quality: "1080p" },
 };
 
-const navLabel = (en) => ({ en });
+const AR_NAV = { Courses: "الدورات", Study: "المذاكرة", Telegram: "تيليجرام", Convert: "التحويل", Utilities: "الأدوات المساعدة" };
+const navLabel = (en) => ({ en, ar: AR_NAV[en] });
 const PLUGINS = [
   {
     id: "courses", name: "Courses", version: "1.4.0", description: "Download courses", author: "Belal Mohamed",
