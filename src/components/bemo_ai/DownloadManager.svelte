@@ -746,7 +746,7 @@
     background: var(--cta);
     color: var(--on-cta);
     cursor: pointer;
-    box-shadow: 0 4px 14px var(--accent-glow, rgba(255, 159, 10, 0.4));
+    box-shadow: 0 4px 14px var(--accent-glow, rgba(0, 200, 240, 0.4));
     transition: background var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
   }
 

@@ -88,8 +88,8 @@
 
   const CORE_THEMES = [
     { id: "system", labelKey: "settings.appearance.theme_system", colors: null as string[] | null },
-    { id: "light", labelKey: null, label: "Light", colors: ["#F6F4F0", "#1E1C19", "#FF9D24"] },
-    { id: "dark", labelKey: null, label: "Dark", colors: ["#1B1B1D", "#F4F2EE", "#FF9D24"] },
+    { id: "light", labelKey: null, label: "Light", colors: ["#EEF5FB", "#0B1A2E", "#0070D0"] },
+    { id: "dark", labelKey: null, label: "Dark", colors: ["#0A1322", "#EAF6FF", "#00C8F0"] },
   ];
   const MORE_THEMES = [
     { id: "catppuccin-latte", label: "Catppuccin Latte", colors: ["#eff1f5", "#4c4f69", "#1e66f5"] },

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Resample Bemo Downloader's master penguin artwork into 1x (32px) and 2x (64px) PNGs
+Resample Bemo Downloader's master nav icon artwork into 1x (32px) and 2x (64px) PNGs
 using high-quality Lanczos sinc filtering.
 """
 import base64

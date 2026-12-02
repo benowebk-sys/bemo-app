@@ -26,7 +26,7 @@ function initScript() {
           case "plugin:event|listen": { const cb = window["_" + args.handler]; if (cb) (listeners[args.event] ||= []).push(cb); return Promise.resolve(++id); }
           case "get_settings": return Promise.resolve(S);
           case "check_ytdlp_available": return Promise.resolve(true);
-          case "list_plugins": case "register_external_frontend": case "check_plugin_updates": case "get_download_history": case "check_dependencies": case "fetch_store_registry": return Promise.resolve([]);
+          case "list_plugins": case "register_external_frontend":  case "get_download_history": case "check_dependencies": case "fetch_store_registry": return Promise.resolve([]);
           case "check_cookie_error": return Promise.resolve(false);
           case "plugin:app|version": return Promise.resolve("0.7.0");
           default: return Promise.resolve(null);

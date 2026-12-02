@@ -247,7 +247,6 @@ function initScript(theme) {
         case "get_download_history": return F.HISTORY;
         case "check_dependencies": return F.DEPS;
         case "fetch_store_registry": return F.REGISTRY;
-        case "check_plugin_updates": return [];
         case "rpc_set_idle_stats": return null;
         case "plugin_command": return null;
         case "get_download_log": return args && args.downloadId === 1

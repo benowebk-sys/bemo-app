@@ -33,6 +33,7 @@
             </div>
             <p class="about-tagline">{$t("about.tagline")}</p>
             <p class="about-desc">{$t("about.description")}</p>
+            <span class="about-build">com.belalmohamed.bemodownloader</span>
             {#if buildDetails}
                 <span class="about-build">{buildDetails}</span>
             {/if}
@@ -60,6 +61,15 @@
             <dt>{$t("about.email_label")}</dt>
             <dd><a href="mailto:belalmohamedyousry@gmail.com">belalmohamedyousry@gmail.com</a></dd>
         </dl>
+    </section>
+
+    <section class="about-notices" aria-labelledby="about-notices-title">
+        <h2 id="about-notices-title" class="about-notices-title">Third-party notices</h2>
+        <ul class="about-notices-list">
+            <li><span>grammers</span><span class="about-notice-license">MIT or Apache-2.0</span></li>
+            <li><span>Noto Serif Lao</span><span class="about-notice-license">SIL Open Font License 1.1</span></li>
+            <li><span>cat-catch</span><span class="about-notice-license">MIT</span></li>
+        </ul>
     </section>
 
 </div>
@@ -157,6 +167,44 @@
     .about-developer-list dd {
         margin: 0;
         overflow-wrap: anywhere;
+    }
+
+    .about-notices {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        padding: var(--space-4) var(--space-5);
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        box-shadow: inset 0 0 0 var(--hairline) var(--content-border);
+    }
+
+    .about-notices-title {
+        font-size: var(--text-base);
+        font-weight: 600;
+        margin: 0;
+        color: var(--text-muted);
+    }
+
+    .about-notices-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        font-size: var(--text-sm);
+    }
+
+    .about-notices-list li {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-4);
+        flex-wrap: wrap;
+    }
+
+    .about-notice-license {
+        color: var(--text-dim);
     }
 
     .about-cards {
