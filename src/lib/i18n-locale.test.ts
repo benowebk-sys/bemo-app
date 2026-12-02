@@ -27,6 +27,8 @@ describe("resolveSupportedLocale", () => {
     expect(resolveSupportedLocale("el-GR")).toBe("el");
     expect(resolveSupportedLocale("fa-IR")).toBe("fa");
     expect(resolveSupportedLocale("lo-LA")).toBe("lo");
+    expect(resolveSupportedLocale("ar-EG")).toBe("ar");
+    expect(resolveSupportedLocale("ar-SA")).toBe("ar");
     expect(resolveSupportedLocale("en-US")).toBe("en");
     expect(resolveSupportedLocale("en-GB")).toBe("en");
   });
@@ -63,6 +65,36 @@ describe("detectSystemLocale", () => {
   it("falls back to defaultLocale when system language is unsupported", () => {
     Object.defineProperty(globalThis, "navigator", {
       value: { languages: ["de-DE", "ko-KR"], language: "de-DE" },
+      configurable: true,
+      writable: true,
+    });
+    expect(detectSystemLocale()).toBe(defaultLocale);
+  });
+});
+
+describe("Arabic system locale", () => {
+  const originalNavigator = globalThis.navigator;
+
+  afterEach(() => {
+    Object.defineProperty(globalThis, "navigator", {
+      value: originalNavigator,
+      configurable: true,
+      writable: true,
+    });
+  });
+
+  it("defaults to Arabic when the system language is Arabic", () => {
+    Object.defineProperty(globalThis, "navigator", {
+      value: { languages: ["ar-EG", "en-US"], language: "ar-EG" },
+      configurable: true,
+      writable: true,
+    });
+    expect(detectSystemLocale()).toBe("ar");
+  });
+
+  it("keeps English when the system language is not Arabic", () => {
+    Object.defineProperty(globalThis, "navigator", {
+      value: { languages: ["en-US"], language: "en-US" },
       configurable: true,
       writable: true,
     });

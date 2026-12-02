@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from "$lib/i18n";
+  import { t, locale } from "$lib/i18n";
   import { telegramSearchGlobalHits, type TelegramGlobalSearchHit } from "$lib/telegram-bridge";
 
   let {
@@ -135,7 +135,7 @@
             {/each}
           </ul>
           <div class="results-footer">
-            <span>{$t("telegram.global_search.results_count", { count: results.length, plural: results.length === 1 ? "" : "s" })}</span>
+            <span>{$t("telegram.global_search.results_count", { count: results.length, plural: results.length === 1 || $locale === "ar" ? "" : "s" })}</span>
             <span class="kbd-hint">{$t("telegram.global_search.kbd_hint")}</span>
           </div>
         {/if}

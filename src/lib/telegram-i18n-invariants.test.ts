@@ -15,6 +15,7 @@ const LOCALES = [
   "es",
   "fa",
   "lo",
+  "ar",
 ];
 
 const BANNED_HARDCODED_PORTUGUESE_STRINGS = [

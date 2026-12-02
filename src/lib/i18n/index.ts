@@ -72,6 +72,11 @@ const config = {
       key: "",
       loader: async () => (await import("./lo.json")).default,
     },
+    {
+      locale: "ar",
+      key: "",
+      loader: async () => (await import("./ar.json")).default,
+    },
   ],
 };
 
@@ -90,6 +95,7 @@ export const SUPPORTED_LOCALES = [
   "es",
   "fa",
   "lo",
+  "ar",
 ] as const;
 
 export function resolveSupportedLocale(lang: string | null | undefined): string | null {
