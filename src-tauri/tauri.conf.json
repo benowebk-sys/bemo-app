@@ -1,0 +1,100 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Bemo Downloader",
+  "version": "1.0.0",
+  "identifier": "com.belalmohamed.bemodownloader",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "Bemo Downloader",
+        "width": 1100,
+        "height": 720,
+        "minWidth": 800,
+        "minHeight": 560,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "backgroundColor": "#1C1C1E"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' ipc:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' https: ipc: http://127.0.0.1:*; img-src 'self' asset: data: blob: https:; media-src 'self' asset: blob: https: http://127.0.0.1:*; font-src 'self' data:; frame-src 'self';",
+      "assetProtocol": {
+        "enable": true,
+        "scope": {
+          "allow": [
+            "$APPDATA/**",
+            "$APPLOCALDATA/**",
+            "$DATA/**",
+            "$LOCALDATA/**",
+            "$DOWNLOAD/**",
+            "$TEMP/**"
+          ],
+          "deny": [
+            "**/.ssh/**",
+            "**/.aws/**",
+            "**/.git/**"
+          ],
+          "requireLiteralLeadingDot": true
+        }
+      }
+    },
+    "macOSPrivateApi": true
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "bemodownloader"
+        ]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "Belal Mohamed",
+    "copyright": "© Belal Mohamed",
+    "resources": {
+      "../browser-extension/chrome/": "browser-extension/chrome/",
+      "../browser-extension/firefox/": "browser-extension/firefox/"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "entitlements": "Entitlements.plist",
+      "minimumSystemVersion": "10.15"
+    },
+    "windows": {
+      "nsis": {
+        "installerHooks": "./nsis/installer-hooks.nsh"
+      }
+    },
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": true
+      },
+      "deb": {
+        "depends": [
+          "libasound2"
+        ],
+        "desktopTemplate": "./desktop.template"
+      },
+      "rpm": {
+        "desktopTemplate": "./desktop.template"
+      }
+    }
+  }
+}
