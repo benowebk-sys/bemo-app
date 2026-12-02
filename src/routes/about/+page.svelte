@@ -1,5 +1,6 @@
 <script lang="ts">
     import { t } from "$lib/i18n";
+    import BemoBrand from "$components/brand/BemoBrand.svelte";
     import { getVersion } from "@tauri-apps/api/app";
     import { BUILD_INFO } from "$lib/build-info";
 
@@ -23,7 +24,7 @@
 
 <div class="about-overview">
     <header class="about-hero">
-        <img src="/icons/about-64.png" alt="" class="about-app-icon" width="64" height="64" draggable="false" />
+        <span class="about-app-mark"><BemoBrand variant="mark" alt="" /></span>
         <div class="about-identity">
             <div class="about-name-row">
                 <h1>Bemo Downloader</h1>
@@ -88,13 +89,15 @@
         padding: var(--space-2) 0;
     }
 
-    .about-app-icon {
-        width: 72px;
-        height: 72px;
-        border-radius: 17px;
-        object-fit: cover;
-        box-shadow: 0 8px 20px rgba(var(--shadow-ink), var(--elev-alpha-2)), 0 0 0 var(--hairline) var(--content-border);
+    .about-app-mark {
+        display: block;
         flex-shrink: 0;
+        height: 72px;
+    }
+
+    .about-app-mark :global(.bemo-brand) {
+        width: auto;
+        height: 72px;
     }
 
     .about-identity {

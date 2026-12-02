@@ -1,6 +1,7 @@
 <script lang="ts">
   import Mascot from "$components/mascot/Mascot.svelte";
   import Confetti from "$components/celebrate/Confetti.svelte";
+  import BemoBrand from "$components/brand/BemoBrand.svelte";
 
   type MascotEmotion = "idle" | "downloading" | "error" | "stalled" | "queue" | "complete" | "amazed";
 
@@ -20,6 +21,9 @@
 </script>
 
 <div class="home-hero" class:compact class:stage>
+  {#if stage}
+    <span class="home-brand"><BemoBrand variant="lockup" /></span>
+  {/if}
   <Mascot {emotion} compact={compact && !stage} stage={stage} bubbleText={stage ? undefined : bubbleText} />
   <Confetti active={celebrate} />
 </div>
@@ -42,5 +46,12 @@
 
   .home-hero.stage {
     width: auto;
+  }
+
+  .home-brand {
+    display: block;
+    width: 240px;
+    max-width: 100%;
+    margin-bottom: var(--space-2);
   }
 </style>

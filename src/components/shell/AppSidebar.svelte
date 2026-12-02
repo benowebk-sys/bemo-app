@@ -2,6 +2,7 @@
   import { page } from "$app/state";
   import { t } from "$lib/i18n";
   import NavIcon from "$components/shell/NavIcon.svelte";
+  import BemoBrand from "$components/brand/BemoBrand.svelte";
   import type { NavItem } from "$lib/nav-config";
   import { isMac } from "$lib/platform";
 
@@ -106,6 +107,11 @@
 <aside class="mac-source-list" class:collapsed aria-label={$t("nav.section_primary")}>
   <div class="mac-source-list-drag" data-tauri-drag-region></div>
 
+  <div class="mac-brand" role="img" aria-label="Bemo Downloader">
+    <span class="mac-brand-lockup"><BemoBrand variant="lockup" alt="" /></span>
+    <span class="mac-brand-mark"><BemoBrand variant="mark" alt="" /></span>
+  </div>
+
   <nav class="mac-nav-section" aria-label={$t("nav.section_primary")}>
     {#each primaryNav as item (item.href)}
       {@render navLink(item)}
@@ -184,6 +190,52 @@
 {/if}
 
 <style>
+  .mac-brand {
+    padding: var(--space-1) var(--space-2) var(--space-3);
+  }
+
+  .mac-brand-lockup :global(.bemo-brand) {
+    width: 176px;
+  }
+
+  .mac-brand-mark {
+    display: none;
+    text-align: center;
+  }
+
+  .mac-brand-mark :global(.bemo-brand) {
+    width: 40px;
+    margin-inline: auto;
+  }
+
+  .collapsed .mac-brand {
+    padding-inline: 0;
+  }
+
+  .collapsed .mac-brand-lockup,
+  :global([data-sidebar="collapsed"]) .mac-brand-lockup {
+    display: none;
+  }
+
+  .collapsed .mac-brand-mark,
+  :global([data-sidebar="collapsed"]) .mac-brand-mark {
+    display: block;
+  }
+
+  @media (max-width: 860px) {
+    .mac-brand {
+      padding-inline: 0;
+    }
+
+    .mac-brand-lockup {
+      display: none;
+    }
+
+    .mac-brand-mark {
+      display: block;
+    }
+  }
+
   .mac-source-list-footer {
     margin-top: auto;
     padding-top: var(--space-2);
