@@ -741,14 +741,6 @@ pub fn run() {
                         }
                         let _ = app_emit.emit("plugins-changed", ());
 
-                        let rt = match tokio::runtime::Runtime::new() {
-                            Ok(rt) => rt,
-                            Err(e) => {
-                                tracing::warn!("plugins-bootstrap runtime failed: {}", e);
-                                return;
-                            }
-                        };
-
                         // Load anything newly installed above. load_all is
                         // not idempotent (re-inserting drops the previously
                         // loaded plugin and its dylib), so only load entries

@@ -686,7 +686,11 @@ async fn fetch_ffmpeg_archive_once(
         .await
         .map_err(|e| anyhow!("Failed to download FFmpeg: {}", e))?;
     if !response.status().is_success() {
-        return Err(anyhow!("Failed to download FFmpeg from {}: HTTP {}", url, response.status()));
+        return Err(anyhow!(
+            "Failed to download FFmpeg from {}: HTTP {}",
+            url,
+            response.status()
+        ));
     }
     FFMPEG_DL_TOTAL.store(response.content_length().unwrap_or(0), Ordering::Relaxed);
     FFMPEG_DL_DONE.store(0, Ordering::Relaxed);
