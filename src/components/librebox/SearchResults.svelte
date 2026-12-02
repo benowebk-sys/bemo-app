@@ -73,7 +73,7 @@
     border: none;
     border-bottom: none;
     cursor: pointer;
-    text-align: left;
+    text-align: start;
   }
 
   .search-result-row:last-child {

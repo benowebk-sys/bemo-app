@@ -133,7 +133,7 @@
 
   .poster-duration {
     position: absolute;
-    right: 4px;
+    inset-inline-end: 4px;
     bottom: 4px;
     padding: 1px 5px;
     border-radius: 4px;

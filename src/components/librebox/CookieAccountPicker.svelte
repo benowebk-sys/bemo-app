@@ -122,7 +122,7 @@
   .cookie-picker-menu {
     position: absolute;
     top: calc(100% + 4px);
-    left: 0;
+    inset-inline-start: 0;
     z-index: 30;
     min-width: 220px;
     margin: 0;
@@ -145,7 +145,7 @@
     background: transparent;
     border: none;
     border-radius: calc(var(--border-radius) - 4px);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
 

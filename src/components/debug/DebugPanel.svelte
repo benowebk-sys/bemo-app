@@ -155,8 +155,8 @@
   .debug-panel {
     position: fixed;
     bottom: 0;
-    left: var(--sidebar-width);
-    right: 0;
+    inset-inline-start: var(--sidebar-width);
+    inset-inline-end: 0;
     height: 40vh;
     min-height: 180px;
     max-height: 60vh;
@@ -181,7 +181,7 @@
     font-size: var(--text-sm);
     font-weight: 500;
     color: var(--secondary);
-    margin-right: 4px;
+    margin-inline-end: 4px;
   }
 
   .debug-filter {
@@ -198,7 +198,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 
   .debug-btn {
@@ -319,7 +319,7 @@
 
   @media (max-width: 535px) {
     .debug-panel {
-      left: 0;
+      inset-inline-start: 0;
       bottom: calc(44px + env(safe-area-inset-bottom));
       height: 50vh;
     }

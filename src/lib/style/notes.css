@@ -40,12 +40,12 @@
 }
 [data-surface="notes"] .tiptap ul,
 [data-surface="notes"] .tiptap ol {
-  padding-left: var(--space-5);
+  padding-inline-start: var(--space-5);
   margin: 0;
 }
 [data-surface="notes"] .tiptap blockquote {
-  border-left: 3px solid var(--accent);
-  padding-left: var(--space-3);
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: var(--space-3);
   color: var(--secondary);
   margin: 0;
 }
@@ -77,7 +77,7 @@
 }
 [data-surface="notes"] .tiptap ul[data-type="taskList"] {
   list-style: none;
-  padding-left: 0;
+  padding-inline-start: 0;
 }
 [data-surface="notes"] .tiptap ul[data-type="taskList"] li {
   display: flex;
@@ -97,7 +97,7 @@
   content: attr(data-placeholder);
   color: var(--tertiary);
   pointer-events: none;
-  float: left;
+  float: inline-start;
   height: 0;
 }
 [data-surface="notes"] .tiptap h4 {
@@ -145,34 +145,34 @@
 [data-surface="notes"] .tiptap .tiptap-table th {
   background: color-mix(in oklab, var(--input-border) 30%, transparent);
   font-weight: 600;
-  text-align: left;
+  text-align: start;
 }
 [data-surface="notes"] .tiptap .tiptap-callout {
   display: flex;
   gap: var(--space-2);
   padding: var(--space-3);
   border-radius: var(--border-radius);
-  border-left: 3px solid;
+  border-inline-start: 3px solid;
   background: color-mix(in oklab, var(--accent) 6%, transparent);
   margin: 0;
 }
 [data-surface="notes"] .tiptap .tiptap-callout[data-callout-kind="note"] {
-  border-left-color: var(--accent);
+  border-inline-start-color: var(--accent);
 }
 [data-surface="notes"] .tiptap .tiptap-callout[data-callout-kind="tip"] {
-  border-left-color: var(--success, #2ecc71);
+  border-inline-start-color: var(--success, #2ecc71);
   background: color-mix(in oklab, var(--success, #2ecc71) 8%, transparent);
 }
 [data-surface="notes"] .tiptap .tiptap-callout[data-callout-kind="important"] {
-  border-left-color: var(--accent);
+  border-inline-start-color: var(--accent);
   background: color-mix(in oklab, var(--accent) 12%, transparent);
 }
 [data-surface="notes"] .tiptap .tiptap-callout[data-callout-kind="warning"] {
-  border-left-color: var(--warning, #e67e22);
+  border-inline-start-color: var(--warning, #e67e22);
   background: color-mix(in oklab, var(--warning, #e67e22) 8%, transparent);
 }
 [data-surface="notes"] .tiptap .tiptap-callout[data-callout-kind="caution"] {
-  border-left-color: var(--error, #e74c3c);
+  border-inline-start-color: var(--error, #e74c3c);
   background: color-mix(in oklab, var(--error, #e74c3c) 8%, transparent);
 }
 [data-surface="notes"] .tiptap .tiptap-callout-icon {
@@ -216,12 +216,12 @@
 [data-surface="notes"] .tiptap .tiptap-page-mention::before {
   content: "[[";
   opacity: 0.4;
-  margin-right: calc(var(--space-1) / 2);
+  margin-inline-end: calc(var(--space-1) / 2);
 }
 [data-surface="notes"] .tiptap .tiptap-page-mention::after {
   content: "]]";
   opacity: 0.4;
-  margin-left: calc(var(--space-1) / 2);
+  margin-inline-start: calc(var(--space-1) / 2);
 }
 [data-surface="notes"] .tiptap .tiptap-tag-mention {
   display: inline-block;
@@ -236,7 +236,7 @@
 [data-surface="notes"] .tiptap .tiptap-tag-mention::before {
   content: "#";
   opacity: 0.6;
-  margin-right: 1px;
+  margin-inline-end: 1px;
 }
 [data-surface="notes"] .tiptap .tiptap-query-block {
   margin: var(--space-2) 0;

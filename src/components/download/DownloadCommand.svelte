@@ -148,7 +148,7 @@
     gap: 6px;
     height: 20px;
     padding: 0 6px;
-    margin-left: -6px;
+    margin-inline-start: -6px;
     background: transparent;
     border: none;
     border-radius: var(--radius-xs);

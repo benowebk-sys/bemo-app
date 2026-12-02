@@ -174,7 +174,7 @@
 
   .os-badge {
     position: absolute;
-    right: -6px;
+    inset-inline-end: -6px;
     bottom: -6px;
     display: inline-flex;
     align-items: center;

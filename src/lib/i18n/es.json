@@ -3692,6 +3692,7 @@
       "lang_es": "Español",
       "lang_el": "Ελληνικά",
       "lang_fa": "فارسی",
+      "lang_ar": "العربية",
       "lang_lo": "ລາວ"
     },
     "download": {
@@ -4426,7 +4427,8 @@
     "tagline": "Descarga lo que sea, desde donde sea.",
     "credit": "Hecho con cariño por Belal Mohamed",
     "developer_label": "Desarrollador",
-    "email_label": "Correo"
+    "email_label": "Correo",
+    "notices_title": "Avisos de terceros"
   },
   "store": {
     "title": "Store",

@@ -127,7 +127,7 @@
                       {fmtSize(hit.file_size)}
                     </span>
                   </div>
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" class="hit-arrow">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" class="rtl-mirror hit-arrow">
                     <path d="M9 6l6 6-6 6" />
                   </svg>
                 </button>
@@ -263,7 +263,7 @@
     border-radius: var(--border-radius);
     color: var(--secondary);
     font-family: inherit;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     transition: background 120ms;
   }

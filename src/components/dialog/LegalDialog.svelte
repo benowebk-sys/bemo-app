@@ -79,7 +79,7 @@
 
   .legal-body ul {
     margin: 4px 0 0 0;
-    padding-left: 18px;
+    padding-inline-start: 18px;
     display: flex;
     flex-direction: column;
     gap: 4px;

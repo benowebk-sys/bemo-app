@@ -69,7 +69,7 @@
   .confetti-root {
     position: absolute;
     top: 50%;
-    left: 50%;
+    inset-inline-start: 50%;
     width: 0;
     height: 0;
     pointer-events: none;

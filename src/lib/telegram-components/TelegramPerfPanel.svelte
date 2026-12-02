@@ -470,7 +470,7 @@
   }
 
   .buckets-table th {
-    text-align: left;
+    text-align: start;
     padding: 6px 8px;
     color: var(--gray);
     font-weight: 500;

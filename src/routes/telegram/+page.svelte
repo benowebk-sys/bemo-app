@@ -1325,7 +1325,7 @@
                 <span class="chat-title">{chat.title}</span>
                 <span class="chat-type">{chatTypeLabel(chat.chat_type)}</span>
               </div>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="chat-arrow">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="rtl-mirror chat-arrow">
                 <path d="M9 6l6 6-6 6" />
               </svg>
             </button>
@@ -1351,7 +1351,7 @@
   <div class="page-logged">
     <div class="session-bar">
       <button class="button back-btn" onclick={backToChats}>
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="rtl-mirror" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M15 18l-6-6 6-6" />
         </svg>
         {$t("telegram.back_to_chats")}
@@ -2102,7 +2102,7 @@
   .transfers-badge {
     position: absolute;
     top: -4px;
-    right: -4px;
+    inset-inline-end: -4px;
     min-width: 16px;
     height: 16px;
     padding: 0 4px;
@@ -2121,7 +2121,7 @@
     align-items: center;
     gap: var(--padding);
     padding: var(--padding);
-    text-align: left;
+    text-align: start;
     width: 100%;
   }
 

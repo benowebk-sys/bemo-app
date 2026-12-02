@@ -3692,6 +3692,7 @@
       "lang_es": "Español",
       "lang_el": "Ελληνικά",
       "lang_fa": "فارسی",
+      "lang_ar": "العربية",
       "lang_lo": "ລາວ"
     },
     "download": {
@@ -4426,7 +4427,8 @@
     "tagline": "Download anything, from anywhere.",
     "credit": "Made with love by Belal Mohamed",
     "developer_label": "توسعه‌دهنده",
-    "email_label": "ایمیل"
+    "email_label": "ایمیل",
+    "notices_title": "اطلاعیه‌های شخص ثالث"
   },
   "store": {
     "title": "Store",

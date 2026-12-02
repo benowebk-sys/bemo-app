@@ -397,7 +397,7 @@
     border-radius: 10px;
     background: var(--surface, var(--bg));
     color: inherit;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     transition: border-color 120ms ease, background 120ms ease;
   }
@@ -495,7 +495,7 @@
     text-align: center;
   }
   .value-pill {
-    margin-left: 6px;
+    margin-inline-start: 6px;
     padding: 1px 8px;
     border-radius: 999px;
     background: color-mix(in oklab, var(--accent) 14%, transparent);
@@ -523,7 +523,7 @@
   .modified {
     color: var(--warning);
     font-style: italic;
-    margin-left: 4px;
+    margin-inline-start: 4px;
   }
 
   .preview-card {
@@ -563,7 +563,7 @@
   }
   .preview-list {
     margin: 0 0 8px;
-    padding-left: 20px;
+    padding-inline-start: 20px;
     font-family: var(--font-body);
     font-size: 14px;
   }

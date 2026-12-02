@@ -3692,6 +3692,7 @@
       "lang_es": "Español",
       "lang_el": "Ελληνικά",
       "lang_fa": "فارسی",
+      "lang_ar": "العربية",
       "lang_lo": "ລາວ"
     },
     "download": {
@@ -4426,7 +4427,8 @@
     "tagline": "Téléchargez tout, de partout.",
     "credit": "Fait avec amour par Belal Mohamed",
     "developer_label": "Développeur",
-    "email_label": "E-mail"
+    "email_label": "E-mail",
+    "notices_title": "Mentions des tiers"
   },
   "store": {
     "title": "Store",

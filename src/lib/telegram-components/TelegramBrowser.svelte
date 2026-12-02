@@ -3496,12 +3496,12 @@
   }
   .tg-pane-content {
     min-width: 0;
-    padding-left: var(--padding);
+    padding-inline-start: var(--padding);
   }
   .tg-mini-list {
     display: flex;
     flex-direction: column;
-    border-right: none;
+    border-inline-end: none;
     background: color-mix(in oklab, var(--surface) 60%, transparent);
     max-height: calc(100vh - 140px);
     position: sticky;
@@ -3530,7 +3530,7 @@
     border: 0;
     cursor: pointer;
     color: inherit;
-    text-align: left;
+    text-align: start;
     border-radius: 8px;
     margin: 1px 4px;
     transition: background var(--tg-duration-fast) var(--tg-easing-default);
@@ -3574,7 +3574,7 @@
   .online-dot-mini {
     position: absolute;
     bottom: 0;
-    right: 0;
+    inset-inline-end: 0;
     width: 10px;
     height: 10px;
     border-radius: 50%;
@@ -3619,7 +3619,7 @@
       display: none;
     }
     .tg-pane-content {
-      padding-left: 0;
+      padding-inline-start: 0;
     }
   }
   .tg-head h2 {
@@ -3684,7 +3684,7 @@
     border: 1px solid var(--tg-card-border);
     border-radius: var(--tg-radius-card);
     color: var(--text);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     font-family: inherit;
     font-size: 13px;
@@ -3741,7 +3741,7 @@
     justify-content: center;
     width: 14px;
     height: 14px;
-    margin-left: 4px;
+    margin-inline-start: 4px;
     border-radius: 50%;
     background: var(--accent);
     color: var(--on-accent);
@@ -3813,7 +3813,7 @@
   .chat-card.last-visited::before {
     content: "";
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
     top: 12px;
     bottom: 12px;
     width: 3px;
@@ -3831,7 +3831,7 @@
     content: "📌";
     position: absolute;
     bottom: 8px;
-    right: 10px;
+    inset-inline-end: 10px;
     font-size: 10px;
     opacity: 0.55;
     pointer-events: none;
@@ -3867,7 +3867,7 @@
   .online-dot {
     position: absolute;
     bottom: 0;
-    right: 0;
+    inset-inline-end: 0;
     width: 12px;
     height: 12px;
     border-radius: 50%;
@@ -3985,7 +3985,7 @@
     font-size: 10px;
   }
   .upload-btn {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
   .output-dir-actions {
     display: flex;
@@ -4121,8 +4121,8 @@
     content: "";
     position: absolute;
     bottom: -7px;
-    left: 14px;
-    right: 14px;
+    inset-inline-start: 14px;
+    inset-inline-end: 14px;
     height: 2px;
     background: var(--accent);
     border-radius: 2px 2px 0 0;
@@ -4265,7 +4265,7 @@
   .webpage-site-badge {
     position: absolute;
     bottom: 6px;
-    left: 6px;
+    inset-inline-start: 6px;
     padding: 2px 8px;
     border-radius: 4px;
     background: rgba(0, 0, 0, 0.55);
@@ -4305,7 +4305,7 @@
   .thumb-gif-badge {
     position: absolute;
     top: 6px;
-    left: 6px;
+    inset-inline-start: 6px;
     padding: 1px 6px;
     border-radius: 4px;
     background: rgba(0, 0, 0, 0.6);
@@ -4319,7 +4319,7 @@
   .album-badge {
     position: absolute;
     top: 6px;
-    right: 6px;
+    inset-inline-end: 6px;
     width: 28px;
     height: 28px;
     border-radius: 50%;
@@ -4363,12 +4363,12 @@
   .voice-duration {
     font-size: 11px;
     color: var(--secondary);
-    margin-left: 8px;
+    margin-inline-start: 8px;
   }
   .voice-play {
     position: absolute;
     top: 6px;
-    right: 6px;
+    inset-inline-end: 6px;
     width: 24px;
     height: 24px;
     border-radius: 50%;
@@ -4403,7 +4403,7 @@
   .round-duration {
     position: absolute;
     bottom: 6px;
-    left: 50%;
+    inset-inline-start: 50%;
     transform: translateX(-50%);
     padding: 1px 8px;
     border-radius: 8px;
@@ -4426,7 +4426,7 @@
   .gif-playing-indicator {
     position: absolute;
     bottom: 6px;
-    right: 6px;
+    inset-inline-end: 6px;
     padding: 1px 6px;
     border-radius: 4px;
     background: var(--accent);
@@ -4796,7 +4796,7 @@
   .select-mark {
     position: absolute;
     top: 6px;
-    right: 6px;
+    inset-inline-end: 6px;
     width: 22px;
     height: 22px;
     border-radius: 50%;
@@ -4813,7 +4813,7 @@
   .resume-badge {
     position: absolute;
     bottom: 8px;
-    left: 8px;
+    inset-inline-start: 8px;
     background: rgba(0, 0, 0, 0.78);
     color: white;
     padding: 3px 8px;
@@ -4827,7 +4827,7 @@
   .watched-mark {
     position: absolute;
     top: 6px;
-    left: 6px;
+    inset-inline-start: 6px;
     width: 22px;
     height: 22px;
     border-radius: 50%;
@@ -4866,7 +4866,7 @@
     font-size: 13px;
     color: var(--secondary);
     font-weight: 600;
-    margin-right: auto;
+    margin-inline-end: auto;
   }
   .bar-btn {
     padding: 6px 14px;
@@ -4968,7 +4968,7 @@
   .modal {
     position: fixed;
     top: 50%;
-    left: 50%;
+    inset-inline-start: 50%;
     transform: translate(-50%, -50%);
     width: min(420px, 92vw);
     max-height: 80vh;
@@ -4999,7 +4999,7 @@
     flex-direction: column;
     gap: 4px;
     overflow-y: auto;
-    padding-right: 2px;
+    padding-inline-end: 2px;
   }
   .modal-row {
     display: flex;
@@ -5012,7 +5012,7 @@
     color: var(--secondary);
     font-family: inherit;
     font-size: 13px;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
   .modal-row:hover:not(:disabled) {

@@ -653,8 +653,8 @@
   .caption-strip {
     position: absolute;
     top: 64px;
-    left: 0;
-    right: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
     padding: 10px 24px;
     background: linear-gradient(to bottom, rgba(0, 0, 0, 0.65), transparent);
     color: white;

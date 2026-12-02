@@ -383,7 +383,7 @@
     border: none;
     color: var(--secondary);
     cursor: pointer;
-    text-align: left;
+    text-align: start;
   }
   .tpl-pick:hover {
     background: var(--button-hover);

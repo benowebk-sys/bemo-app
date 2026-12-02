@@ -417,7 +417,7 @@
   content: "";
   position: absolute;
   top: 7px;
-  right: 10px;
+  inset-inline-end: 10px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -556,7 +556,7 @@
   overflow-y: auto;
   padding: var(--space-4);
   flex-shrink: 0;
-  border-left: var(--hairline) solid var(--separator);
+  border-inline-start: var(--hairline) solid var(--separator);
 }
 
 /* ---------- Command palette (Spotlight-style) ---------- */
@@ -643,7 +643,7 @@
   border-radius: var(--radius-md);
   color: var(--text);
   font-size: var(--text-base);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -737,7 +737,7 @@
   flex-shrink: 0;
   padding: var(--space-3) var(--space-2);
   background: var(--surface-mut);
-  border-right: var(--hairline) solid var(--separator);
+  border-inline-end: var(--hairline) solid var(--separator);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -749,7 +749,7 @@
   align-items: center;
   gap: 9px;
   width: 100%;
-  text-align: left;
+  text-align: start;
   height: 30px;
   padding: 0 var(--space-2);
   border: none;
@@ -843,8 +843,8 @@
 }
 
 .settings-mac-nav-group .mac-nav-section-header {
-  padding-left: var(--space-2);
-  padding-right: var(--space-2);
+  padding-inline-start: var(--space-2);
+  padding-inline-end: var(--space-2);
 }
 
 .settings-mac-content {
@@ -856,8 +856,8 @@
 
 .settings-mac-content > * {
   max-width: 720px;
-  margin-left: auto;
-  margin-right: auto;
+  margin-inline-start: auto;
+  margin-inline-end: auto;
 }
 
 .settings-hero {
@@ -956,7 +956,7 @@
 }
 
 .downloads-table th {
-  text-align: left;
+  text-align: start;
   padding: var(--space-2) var(--space-3);
   font-weight: 600;
   color: var(--text-dim);
@@ -1019,7 +1019,7 @@
 .home-backdrop::before {
   content: "";
   position: absolute;
-  left: 50%;
+  inset-inline-start: 50%;
   top: clamp(28px, 17vh, 190px);
   width: min(820px, 110%);
   aspect-ratio: 1.5;

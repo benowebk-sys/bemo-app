@@ -42,8 +42,8 @@ html[data-read-focus="1"] main.content {
 
 .reader-cursor-line {
   position: fixed;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   height: 2px;
   background: color-mix(in srgb, currentColor 22%, transparent);
   pointer-events: none;

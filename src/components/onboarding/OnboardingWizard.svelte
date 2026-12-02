@@ -332,8 +332,8 @@
   .wizard-progress {
     position: absolute;
     top: 0;
-    left: 0;
-    right: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
     height: 3px;
     background: var(--fill-1);
   }
@@ -445,8 +445,8 @@
     content: "";
     position: absolute;
     top: 0;
-    left: var(--space-3);
-    right: 0;
+    inset-inline-start: var(--space-3);
+    inset-inline-end: 0;
     height: var(--hairline);
     background: var(--separator);
   }
@@ -505,7 +505,7 @@
 
   .dep-name {
     flex: 1;
-    text-align: left;
+    text-align: start;
     font-size: var(--text-base);
     font-weight: 500;
     color: var(--text);
@@ -563,7 +563,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     direction: rtl;
-    text-align: left;
+    text-align: start;
     font-family: var(--font-mono);
     color: var(--text);
   }

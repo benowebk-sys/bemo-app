@@ -101,7 +101,7 @@
   .hint-popover {
     position: absolute;
     top: calc(100% + 6px);
-    left: 50%;
+    inset-inline-start: 50%;
     transform: translateX(-50%);
     display: flex;
     align-items: flex-start;

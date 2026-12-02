@@ -83,7 +83,7 @@
 }
 
 .input-search {
-  padding-left: 28px;
+  padding-inline-start: 28px;
   border-radius: var(--radius-md);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23888'><path d='M8.5 2.5a6 6 0 1 0 3.67 10.74l3.8 3.79a1 1 0 0 0 1.41-1.41l-3.79-3.8A6 6 0 0 0 8.5 2.5zM4.5 8.5a4 4 0 1 1 8 0 4 4 0 0 1-8 0z'/></svg>");
   background-repeat: no-repeat;
@@ -205,7 +205,7 @@ input[type="radio"]:not([class]):disabled {
 .toggle-knob {
   position: absolute;
   top: 2px;
-  left: 2px;
+  inset-inline-start: 2px;
   width: 18px;
   height: 18px;
   border-radius: var(--radius-full);
@@ -486,8 +486,8 @@ input[type="radio"]:not([class]):disabled {
   content: "";
   position: absolute;
   top: 0;
-  left: var(--space-3);
-  right: 0;
+  inset-inline-start: var(--space-3);
+  inset-inline-end: 0;
   height: var(--hairline);
   background: var(--separator);
   pointer-events: none;
@@ -538,7 +538,7 @@ input[type="radio"]:not([class]):disabled {
   border-radius: var(--radius-md);
   color: var(--text);
   font-size: var(--text-base);
-  text-align: left;
+  text-align: start;
   width: 100%;
   background: transparent;
 }
@@ -668,7 +668,7 @@ input[type="radio"]:not([class]):disabled {
 }
 
 .separator.inset {
-  margin-left: var(--space-3);
+  margin-inline-start: var(--space-3);
 }
 
 /* ---------- Tooltip ---------- */
@@ -713,7 +713,7 @@ input[type="radio"]:not([class]):disabled {
   border-radius: 5px;
   color: var(--text);
   font-size: var(--text-base);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 

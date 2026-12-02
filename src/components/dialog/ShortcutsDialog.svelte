@@ -188,8 +188,8 @@
     content: "";
     position: absolute;
     top: 0;
-    left: var(--space-3);
-    right: 0;
+    inset-inline-start: var(--space-3);
+    inset-inline-end: 0;
     height: var(--hairline);
     background: var(--separator);
   }

@@ -611,7 +611,7 @@
 
   .file-meta span:not(:last-child)::after {
     content: "\00b7";
-    margin-left: calc(var(--padding) / 2);
+    margin-inline-start: calc(var(--padding) / 2);
   }
 
   .file-status {

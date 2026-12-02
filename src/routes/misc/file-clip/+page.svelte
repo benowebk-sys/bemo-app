@@ -333,7 +333,7 @@
   .player-time {
     font-size: 12px;
     color: var(--secondary);
-    text-align: right;
+    text-align: end;
   }
   .markers {
     display: grid;

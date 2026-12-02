@@ -766,7 +766,7 @@
     color: var(--secondary);
     font-family: inherit;
     font-size: 13px;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     transition: background 150ms;
   }

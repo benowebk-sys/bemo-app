@@ -1616,9 +1616,9 @@
   }
 
   .torrent-size {
-    margin-left: auto;
+    margin-inline-start: auto;
     flex-shrink: 0;
-    padding-left: var(--space-2);
+    padding-inline-start: var(--space-2);
     color: var(--text-dim);
     font-size: var(--text-sm);
     font-variant-numeric: tabular-nums;

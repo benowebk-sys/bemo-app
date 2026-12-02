@@ -3692,6 +3692,7 @@
       "lang_es": "Español",
       "lang_el": "Ελληνικά",
       "lang_fa": "فارسی",
+      "lang_ar": "العربية",
       "lang_lo": "ລາວ"
     },
     "download": {
@@ -4426,7 +4427,8 @@
     "tagline": "نزّل أي شيء، من أي مكان.",
     "credit": "صُنع بحب بواسطة بلال محمد",
     "developer_label": "المطوّر",
-    "email_label": "البريد الإلكتروني"
+    "email_label": "البريد الإلكتروني",
+    "notices_title": "إشعارات الأطراف الثالثة"
   },
   "store": {
     "title": "المتجر",

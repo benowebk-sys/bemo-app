@@ -476,7 +476,7 @@
   .menu {
     position: absolute;
     top: calc(100% + 4px);
-    right: 0;
+    inset-inline-end: 0;
     z-index: 50;
     min-width: 240px;
     background: var(--surface);
@@ -494,7 +494,7 @@
     color: var(--text);
     font: inherit;
     font-size: 12px;
-    text-align: left;
+    text-align: start;
     border-radius: 4px;
     cursor: pointer;
   }

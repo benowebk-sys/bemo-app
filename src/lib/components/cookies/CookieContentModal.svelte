@@ -181,7 +181,7 @@
   .close {
     position: absolute;
     top: 14px;
-    right: 14px;
+    inset-inline-end: 14px;
     width: 28px;
     height: 28px;
     padding: 0;
@@ -287,7 +287,7 @@
   }
   .stat.warn { color: var(--warning); }
   .path {
-    margin-left: auto;
+    margin-inline-start: auto;
     font-family: ui-monospace, monospace;
     overflow: hidden;
     text-overflow: ellipsis;

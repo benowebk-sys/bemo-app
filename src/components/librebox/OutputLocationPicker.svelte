@@ -166,7 +166,7 @@
     box-shadow: inset 0 0 0 var(--hairline, 1px) var(--border, rgba(255, 255, 255, 0.1));
     cursor: pointer;
     width: 100%;
-    text-align: left;
+    text-align: start;
     overflow: hidden;
     transition: background var(--duration-fast, 120ms) ease;
   }
@@ -193,14 +193,14 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     direction: rtl;
-    text-align: left;
+    text-align: start;
   }
 
   .location-picker-menu {
     position: absolute;
     top: calc(100% + 4px);
-    left: 0;
-    right: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
     z-index: 30;
     margin: 0;
     padding: 6px;
@@ -232,7 +232,7 @@
     background: transparent;
     border: none;
     border-radius: calc(var(--radius-md, 8px) - 2px);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     overflow: hidden;
     transition: background var(--duration-fast, 120ms) ease;
@@ -281,7 +281,7 @@
     text-overflow: ellipsis;
     width: 100%;
     direction: rtl;
-    text-align: left;
+    text-align: start;
   }
 
   .browse-btn {

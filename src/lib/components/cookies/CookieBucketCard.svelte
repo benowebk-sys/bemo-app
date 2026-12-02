@@ -462,7 +462,7 @@
     font-size: 16px;
     font-weight: 600;
     cursor: pointer;
-    text-align: left;
+    text-align: start;
     max-width: 100%;
   }
   .alias-text {

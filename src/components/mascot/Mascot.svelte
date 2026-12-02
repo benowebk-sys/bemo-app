@@ -177,7 +177,7 @@
     content: '';
     position: absolute;
     top: -6px;
-    left: 50%;
+    inset-inline-start: 50%;
     transform: translateX(-50%);
     width: 12px;
     height: 6px;

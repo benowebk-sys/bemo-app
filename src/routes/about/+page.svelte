@@ -29,7 +29,7 @@
             <div class="about-name-row">
                 <h1>Bemo Downloader</h1>
                 {#if version}
-                    <span class="tag about-version">{$t("about.version")} {version}</span>
+                    <span class="tag about-version">{$t("about.version")} <span class="ltr-isolate" dir="ltr">{version}</span></span>
                 {/if}
             </div>
             <p class="about-tagline">{$t("about.tagline")}</p>
@@ -65,7 +65,7 @@
     </section>
 
     <section class="about-notices" aria-labelledby="about-notices-title">
-        <h2 id="about-notices-title" class="about-notices-title">Third-party notices</h2>
+        <h2 id="about-notices-title" class="about-notices-title">{$t("about.notices_title")}</h2>
         <ul class="about-notices-list">
             <li><span>grammers</span><span class="about-notice-license">MIT or Apache-2.0</span></li>
             <li><span>Noto Serif Lao</span><span class="about-notice-license">SIL Open Font License 1.1</span></li>
@@ -233,8 +233,8 @@
         content: "";
         position: absolute;
         top: 0;
-        left: var(--space-4);
-        right: 0;
+        inset-inline-start: var(--space-4);
+        inset-inline-end: 0;
         height: var(--hairline);
         background: var(--separator);
     }

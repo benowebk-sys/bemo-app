@@ -846,3 +846,35 @@ video {
 [data-window-blurred] *::after {
   animation-play-state: paused !important;
 }
+
+/* ---------- Arabic (RTL) ---------- */
+/* Windows ships Segoe UI and Tahoma with Arabic glyphs; no font is bundled. */
+html[lang="ar"] {
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI', Tahoma, 'Noto Sans Arabic', Arial, sans-serif;
+  --font-body: 'Segoe UI Variable Text', 'Segoe UI', Tahoma, 'Noto Sans Arabic', Arial, sans-serif;
+  --font-system: var(--font-body);
+  font-family: var(--font-body);
+}
+
+/* Directional icons and chevrons flip with the reading direction. */
+:root[dir="rtl"] .rtl-mirror,
+:root[dir="rtl"] .settings-drill-item-chevron,
+:root[dir="rtl"] .settings-drill-back-chevron,
+:root[dir="rtl"] .about-card-chevron {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+/* Select arrow sits on the inline-end side, so swap the padding and arrow position. */
+:root[dir="rtl"] select,
+:root[dir="rtl"] .select {
+  padding: 0 var(--space-3) 0 26px;
+  background-position: left 8px center;
+}
+
+/* URLs, paths, versions, commands and numbers stay left-to-right inside Arabic text. */
+.ltr-isolate {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+}

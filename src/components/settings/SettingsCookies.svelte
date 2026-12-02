@@ -900,7 +900,7 @@
     gap: 8px;
     flex-wrap: wrap;
     margin: -8px 0 8px 56px;
-    padding-left: 18px;
+    padding-inline-start: 18px;
   }
   .importer-btn {
     padding: 6px 12px;

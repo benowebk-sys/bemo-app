@@ -3692,6 +3692,7 @@
       "lang_es": "Español",
       "lang_el": "Ελληνικά",
       "lang_fa": "فارسی",
+      "lang_ar": "العربية",
       "lang_lo": "ລາວ"
     },
     "download": {
@@ -4426,7 +4427,8 @@
     "tagline": "随时随地，下载一切。",
     "credit": "由 Belal Mohamed 用心打造",
     "developer_label": "开发者",
-    "email_label": "邮箱"
+    "email_label": "邮箱",
+    "notices_title": "第三方声明"
   },
   "store": {
     "title": "插件商店",

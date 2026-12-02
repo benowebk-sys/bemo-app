@@ -300,7 +300,7 @@
     font-variant-numeric: tabular-nums;
     color: var(--gray);
     min-width: 2ch;
-    text-align: right;
+    text-align: end;
   }
 
   .section-text {

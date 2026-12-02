@@ -70,7 +70,7 @@
   .toast {
     position: fixed;
     bottom: 24px;
-    right: 24px;
+    inset-inline-end: 24px;
     z-index: 80;
     display: flex;
     align-items: center;

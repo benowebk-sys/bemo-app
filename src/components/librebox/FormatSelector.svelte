@@ -278,7 +278,7 @@
     padding: calc(var(--padding) / 2) var(--padding);
     background: var(--button-elevated);
     border-radius: calc(var(--border-radius) - 2px);
-    border-left: 3px solid var(--cta);
+    border-inline-start: 3px solid var(--cta);
     font-size: var(--text-sm);
     color: var(--secondary);
     line-height: 1.4;
@@ -298,7 +298,7 @@
     padding: calc(var(--padding) / 2) var(--padding);
     background: var(--button-elevated);
     border-radius: calc(var(--border-radius) - 2px);
-    border-left: 3px solid var(--danger);
+    border-inline-start: 3px solid var(--danger);
   }
 
   .formats-error-text {
@@ -431,7 +431,7 @@
     background: transparent;
     border: none;
     cursor: pointer;
-    text-align: left;
+    text-align: start;
     border-bottom: none;
   }
 

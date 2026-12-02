@@ -74,7 +74,7 @@
   .skip-btn {
     position: absolute;
     bottom: 64px;
-    right: 16px;
+    inset-inline-end: 16px;
     display: inline-flex;
     align-items: center;
     gap: 6px;

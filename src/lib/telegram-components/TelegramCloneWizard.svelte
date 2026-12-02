@@ -370,7 +370,7 @@
                     <div class="session-header">
                       <div class="session-titles">
                         <span class="session-source">{s.source_title}</span>
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="session-arrow">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rtl-mirror session-arrow">
                           <path d="M5 12h14M13 6l6 6-6 6" />
                         </svg>
                         <span class="session-dest">{s.dest_title}</span>
@@ -601,7 +601,7 @@
   }
 
   .dest-title {
-    margin-left: 32px;
+    margin-inline-start: 32px;
   }
 
   .advanced {

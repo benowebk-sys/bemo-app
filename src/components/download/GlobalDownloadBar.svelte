@@ -189,8 +189,8 @@
   .dock-progress-track {
     position: absolute;
     top: -1px;
-    left: 0;
-    right: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
     height: 2px;
     background: transparent;
     overflow: hidden;
@@ -273,12 +273,12 @@
   }
 
   .dock-speed {
-    margin-left: var(--space-1);
+    margin-inline-start: var(--space-1);
     color: var(--text-dim);
   }
 
   .dock-eta {
-    margin-left: var(--space-1);
+    margin-inline-start: var(--space-1);
     color: var(--text-dim);
   }
 

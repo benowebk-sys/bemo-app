@@ -100,7 +100,7 @@
   .sb-overlay {
     position: absolute;
     bottom: 64px;
-    right: 16px;
+    inset-inline-end: 16px;
     display: inline-flex;
     align-items: stretch;
     gap: 0;
@@ -116,7 +116,7 @@
     background: color-mix(in oklab, black 75%, transparent);
     color: white;
     border: 1px solid color-mix(in oklab, white 20%, transparent);
-    border-right: none;
+    border-inline-end: none;
     border-radius: 6px 0 0 6px;
     font-size: 13px;
     font-weight: 500;

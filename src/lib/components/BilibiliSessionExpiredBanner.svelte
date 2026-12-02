@@ -84,7 +84,7 @@
   .banner {
     position: fixed;
     bottom: 18px;
-    left: 50%;
+    inset-inline-start: 50%;
     transform: translateX(-50%);
     z-index: 900;
     display: flex;

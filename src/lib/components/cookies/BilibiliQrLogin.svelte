@@ -207,7 +207,7 @@
   .close {
     position: absolute;
     top: 12px;
-    right: 12px;
+    inset-inline-end: 12px;
     width: 32px;
     height: 32px;
     border: 0;

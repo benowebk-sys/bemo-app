@@ -171,7 +171,7 @@
     color: var(--secondary);
     font-family: inherit;
     font-size: 13px;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     border-radius: 6px;
     transition: background var(--tg-duration-fast, 150ms) var(--tg-easing-default, ease);

@@ -3692,6 +3692,7 @@
       "lang_es": "Español",
       "lang_el": "Ελληνικά",
       "lang_fa": "فارسی",
+      "lang_ar": "العربية",
       "lang_lo": "ລາວ"
     },
     "download": {
@@ -4426,7 +4427,8 @@
     "tagline": "どこからでも、何でもダウンロード。",
     "credit": "Belal Mohamed が愛を込めて作りました",
     "developer_label": "開発者",
-    "email_label": "メール"
+    "email_label": "メール",
+    "notices_title": "サードパーティ製ライセンス"
   },
   "store": {
     "title": "ストア",

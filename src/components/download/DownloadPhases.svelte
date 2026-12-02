@@ -165,7 +165,7 @@
     align-items: center;
     gap: 5px;
     position: relative;
-    padding-right: 18px;
+    padding-inline-end: 18px;
     color: var(--text-faint);
     font-size: var(--text-caption);
     font-weight: 600;
@@ -177,7 +177,7 @@
   .phase-step::after {
     content: "";
     position: absolute;
-    right: 6px;
+    inset-inline-end: 6px;
     top: 50%;
     width: 8px;
     height: var(--hairline);
@@ -185,7 +185,7 @@
   }
 
   .phase-step:last-child {
-    padding-right: 0;
+    padding-inline-end: 0;
   }
 
   .phase-step:last-child::after {

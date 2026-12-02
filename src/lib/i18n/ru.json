@@ -3692,6 +3692,7 @@
       "lang_es": "Español",
       "lang_el": "Ελληνικά",
       "lang_fa": "فارسی",
+      "lang_ar": "العربية",
       "lang_lo": "ລາວ"
     },
     "download": {
@@ -4426,7 +4427,8 @@
     "tagline": "Скачивайте что угодно, откуда угодно.",
     "credit": "Сделано с любовью Belal Mohamed",
     "developer_label": "Разработчик",
-    "email_label": "Почта"
+    "email_label": "Почта",
+    "notices_title": "Уведомления сторонних компонентов"
   },
   "store": {
     "title": "Маркетплейс",

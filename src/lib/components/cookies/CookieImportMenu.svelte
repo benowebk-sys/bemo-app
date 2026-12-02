@@ -93,7 +93,7 @@
   .menu {
     position: absolute;
     top: calc(100% + 4px);
-    right: 0;
+    inset-inline-end: 0;
     min-width: 240px;
     background: var(--surface, var(--bg));
     border: none;
@@ -113,7 +113,7 @@
     border: 0;
     color: var(--secondary);
     font: inherit;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     transition: background 120ms;
   }

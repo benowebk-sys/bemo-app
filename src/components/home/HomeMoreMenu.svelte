@@ -176,7 +176,7 @@
   .more-menu {
     position: absolute;
     top: calc(100% + 10px);
-    left: -8px;
+    inset-inline-start: -8px;
     z-index: 30;
     min-width: 232px;
     display: flex;
@@ -201,7 +201,7 @@
     color: var(--text);
     font: inherit;
     font-size: var(--text-sm);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
 

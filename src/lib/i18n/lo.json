@@ -3692,6 +3692,7 @@
       "lang_es": "Español",
       "lang_el": "Ελληνικά",
       "lang_fa": "فارسی",
+      "lang_ar": "العربية",
       "lang_lo": "ລາວ"
     },
     "download": {
@@ -4426,7 +4427,8 @@
     "tagline": "ດາວໂຫຼດທຸກຢ່າງ, ຈາກທຸກບ່ອນ.",
     "credit": "ສ້າງດ້ວຍຄວາມຮັກໂດຍ Belal Mohamed",
     "developer_label": "Developer",
-    "email_label": "Email"
+    "email_label": "Email",
+    "notices_title": "ໝາຍເຫດຈາກພາກສ່ວນທີສາມ"
   },
   "store": {
     "title": "ຕະຫຼາດ",

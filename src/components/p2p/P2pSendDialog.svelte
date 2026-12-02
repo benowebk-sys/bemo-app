@@ -373,7 +373,7 @@
     font-size: 12px;
     color: var(--gray);
     flex-shrink: 0;
-    margin-left: var(--padding);
+    margin-inline-start: var(--padding);
   }
 
   .code-section {
@@ -448,7 +448,7 @@
     font-weight: 500;
     color: var(--secondary);
     min-width: 40px;
-    text-align: right;
+    text-align: end;
   }
 
   .transfer-stats {

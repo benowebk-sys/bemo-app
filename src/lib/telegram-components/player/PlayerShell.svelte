@@ -798,7 +798,7 @@
   .spinner {
     position: absolute;
     top: 50%;
-    left: 50%;
+    inset-inline-start: 50%;
     width: 48px;
     height: 48px;
     margin: -24px 0 0 -24px;
@@ -827,7 +827,7 @@
   .big-play {
     position: absolute;
     top: 50%;
-    left: 50%;
+    inset-inline-start: 50%;
     transform: translate(-50%, -50%);
     width: 80px;
     height: 80px;
@@ -849,14 +849,14 @@
   }
 
   .big-play svg {
-    margin-left: 4px;
+    margin-inline-start: 4px;
   }
 
   .top-bar,
   .bottom-bar {
     position: absolute;
-    left: 0;
-    right: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
     padding: 16px 24px;
     z-index: 4;
     transition: opacity 280ms ease, transform 280ms ease;
@@ -887,8 +887,8 @@
 
   .scrim-bottom {
     position: absolute;
-    left: 0;
-    right: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
     bottom: 0;
     height: 38%;
     min-height: 96px;
@@ -945,7 +945,7 @@
     content: attr(aria-label);
     position: absolute;
     bottom: calc(100% + 8px);
-    left: 50%;
+    inset-inline-start: 50%;
     transform: translateX(-50%);
     padding: 4px 8px;
     background: color-mix(in oklab, black 92%, transparent);
@@ -1099,7 +1099,7 @@
   .volume-pop {
     position: absolute;
     bottom: calc(100% + 4px);
-    left: 50%;
+    inset-inline-start: 50%;
     transform: translateX(-50%);
     background: color-mix(in oklab, black 80%, transparent);
     backdrop-filter: blur(8px);
@@ -1117,7 +1117,7 @@
   }
 
   .time {
-    margin-left: 6px;
+    margin-inline-start: 6px;
     font-size: 12px;
     font-variant-numeric: tabular-nums;
     color: color-mix(in oklab, white 80%, transparent);
@@ -1142,7 +1142,7 @@
   .picker-pop {
     position: absolute;
     bottom: 80px;
-    right: 24px;
+    inset-inline-end: 24px;
     z-index: 8;
     min-width: 180px;
     background: color-mix(in oklab, black 80%, transparent);
@@ -1158,16 +1158,16 @@
   }
 
   .speed-pop {
-    right: 80px;
+    inset-inline-end: 80px;
     min-width: 100px;
   }
 
   .audio-pop {
-    right: 130px;
+    inset-inline-end: 130px;
   }
 
   .subs-pop {
-    right: 170px;
+    inset-inline-end: 170px;
   }
 
   .pop-opt {
@@ -1180,7 +1180,7 @@
     border-radius: 6px;
     color: white;
     font-size: 13px;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     width: 100%;
     transition: background 120ms ease;
@@ -1208,7 +1208,7 @@
   }
 
   .pop-fmt {
-    margin-left: auto;
+    margin-inline-start: auto;
     font-size: 10px;
     color: color-mix(in oklab, white 50%, transparent);
     font-weight: 500;
@@ -1245,7 +1245,7 @@
   .chapters-drawer {
     position: absolute;
     top: 64px;
-    right: 16px;
+    inset-inline-end: 16px;
     bottom: 96px;
     width: 320px;
     max-width: 38vw;

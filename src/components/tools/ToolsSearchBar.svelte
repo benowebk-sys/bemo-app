@@ -103,7 +103,7 @@
 
   .tools-search-count {
     position: absolute;
-    right: 10px;
+    inset-inline-end: 10px;
     top: 50%;
     transform: translateY(-50%);
     min-width: 20px;

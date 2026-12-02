@@ -3692,6 +3692,7 @@
       "lang_es": "Español",
       "lang_el": "Ελληνικά",
       "lang_fa": "فارسی",
+      "lang_ar": "العربية",
       "lang_lo": "ລາວ"
     },
     "download": {
@@ -4426,7 +4427,8 @@
     "tagline": "Baixe qualquer coisa, de qualquer lugar.",
     "credit": "Feito com amor por Belal Mohamed",
     "developer_label": "Desenvolvedor",
-    "email_label": "E-mail"
+    "email_label": "E-mail",
+    "notices_title": "Avisos de terceiros"
   },
   "store": {
     "title": "Store",

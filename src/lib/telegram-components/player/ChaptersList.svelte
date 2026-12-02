@@ -74,7 +74,7 @@
     border: none;
     border-radius: 6px;
     color: var(--text);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     font: inherit;
   }

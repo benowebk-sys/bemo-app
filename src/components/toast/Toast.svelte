@@ -47,7 +47,7 @@
   .toast-container {
     position: fixed;
     top: calc(var(--titlebar-height, 44px) + var(--space-2));
-    right: calc(var(--pane-inset, 8px) + var(--space-2));
+    inset-inline-end: calc(var(--pane-inset, 8px) + var(--space-2));
     z-index: 9999;
     display: flex;
     flex-direction: column;

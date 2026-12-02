@@ -242,7 +242,7 @@
 
   .label {
     color: color-mix(in oklab, white 80%, transparent);
-    text-align: right;
+    text-align: end;
   }
 
   .foot {

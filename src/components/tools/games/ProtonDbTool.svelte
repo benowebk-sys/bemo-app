@@ -243,7 +243,7 @@
   .tier {
     display: inline-block;
     padding: 1px 8px;
-    margin-right: var(--space-2);
+    margin-inline-end: var(--space-2);
     border-radius: 999px;
     font-size: var(--text-xs);
     font-weight: 600;
