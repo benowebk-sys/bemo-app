@@ -14,15 +14,15 @@
   // Arte padrão por tipo: quando não há poster (áudio, arquivo direto, thumb
   // que falhou) o card ainda diz o que está descendo, sem ficar um retângulo vazio.
   const ART: Record<string, string> = {
-    video: "film_frames",
-    audio: "headphone",
-    image: "sparkles",
-    pdf: "paperclip",
-    book: "books",
-    webpage: "link",
-    telegram_media: "satellite_antenna",
-    course_lesson: "clapper_board",
-    generic: "package",
+    video: "downloads",
+    audio: "convert",
+    image: "amazed",
+    pdf: "queue",
+    book: "courses",
+    webpage: "home",
+    telegram_media: "idle",
+    course_lesson: "courses",
+    generic: "idle",
   };
 
   let failed = $state(false);
@@ -32,7 +32,7 @@
     failed = false;
   });
 
-  let art = $derived(`/emoji/${ART[kind ?? "generic"] ?? "package"}.png`);
+  let art = $derived(`/mascot/${ART[kind ?? "generic"] ?? "idle"}.png`);
   let showImage = $derived(!!src && !failed);
 
   function fmtDuration(total: number): string {

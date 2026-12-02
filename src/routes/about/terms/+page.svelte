@@ -17,11 +17,6 @@
   <p class="card-text">{$t('about.responsibility_text')}</p>
 </section>
 
-<section class="card">
-  <h5 class="card-title">{$t('about.mascot_title')}</h5>
-  <p class="card-text">{$t('about.mascot_text')}</p>
-</section>
-
 <style>
   .card {
     width: 100%;

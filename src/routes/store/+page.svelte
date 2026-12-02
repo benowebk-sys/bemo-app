@@ -196,7 +196,7 @@
       </div>
     {:else if plugins.length === 0}
       <div class="empty">
-        <img class="empty-state-art" src="/emoji/electric_plug.png" alt="" width="72" height="72" draggable="false" />
+        <img class="empty-state-art" src="/mascot/marketplace.png" alt="" width="72" height="72" draggable="false" />
         <p>{$t("store.no_plugins")}</p>
         <button class="btn btn-primary retry-btn" onclick={() => switchTab("browse")}>
           {$t("store.browse")}

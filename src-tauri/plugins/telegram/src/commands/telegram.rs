@@ -211,21 +211,21 @@ pub fn resolve_telegram_download_dir(
     let is_already_folder = base
         .file_name()
         .and_then(|n| n.to_str())
-        .map(|n| n.eq_ignore_ascii_case("LibreGram"))
+        .map(|n| n.eq_ignore_ascii_case("BemoTelegram"))
         .unwrap_or(false);
 
-    let libregram_root = if is_already_folder {
+    let bemo_telegram_root = if is_already_folder {
         base
     } else {
-        base.join("LibreGram")
+        base.join("BemoTelegram")
     };
 
     match chat_title {
         Some(title) if !title.trim().is_empty() => {
             let clean = sanitize_folder_name(title);
-            libregram_root.join(clean)
+            bemo_telegram_root.join(clean)
         }
-        _ => libregram_root,
+        _ => bemo_telegram_root,
     }
 }
 
@@ -1310,48 +1310,48 @@ mod tests {
     }
 
     #[test]
-    fn test_resolve_telegram_download_dir_creates_libregram_and_channel_folder() {
-        let base = "C:/Users/mint/Downloads";
+    fn test_resolve_telegram_download_dir_creates_bemo_telegram_and_channel_folder() {
+        let base = "C:/Users/demo/Downloads";
         let dir = resolve_telegram_download_dir(base, Some("Evelina Ava"));
         assert_eq!(
             dir,
-            PathBuf::from("C:/Users/mint/Downloads")
-                .join("LibreGram")
+            PathBuf::from("C:/Users/demo/Downloads")
+                .join("BemoTelegram")
                 .join("Evelina Ava")
         );
 
         let dir2 = resolve_telegram_download_dir(base, Some("Ivana"));
         assert_eq!(
             dir2,
-            PathBuf::from("C:/Users/mint/Downloads")
-                .join("LibreGram")
+            PathBuf::from("C:/Users/demo/Downloads")
+                .join("BemoTelegram")
                 .join("Ivana")
         );
     }
 
     #[test]
-    fn test_resolve_telegram_download_dir_when_base_already_libregram() {
-        let base = "C:/Users/mint/Downloads/LibreGram";
+    fn test_resolve_telegram_download_dir_when_base_already_bemo_telegram() {
+        let base = "C:/Users/demo/Downloads/BemoTelegram";
         let dir = resolve_telegram_download_dir(base, Some("Evelina Ava"));
         assert_eq!(
             dir,
-            PathBuf::from("C:/Users/mint/Downloads/LibreGram").join("Evelina Ava")
+            PathBuf::from("C:/Users/demo/Downloads/BemoTelegram").join("Evelina Ava")
         );
     }
 
     #[test]
     fn test_resolve_telegram_download_dir_with_none_or_empty_title() {
-        let base = "C:/Users/mint/Downloads";
+        let base = "C:/Users/demo/Downloads";
         let dir = resolve_telegram_download_dir(base, None);
         assert_eq!(
             dir,
-            PathBuf::from("C:/Users/mint/Downloads").join("LibreGram")
+            PathBuf::from("C:/Users/demo/Downloads").join("BemoTelegram")
         );
 
         let dir2 = resolve_telegram_download_dir(base, Some("   "));
         assert_eq!(
             dir2,
-            PathBuf::from("C:/Users/mint/Downloads").join("LibreGram")
+            PathBuf::from("C:/Users/demo/Downloads").join("BemoTelegram")
         );
     }
 }

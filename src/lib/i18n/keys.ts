@@ -34,8 +34,6 @@ export type TranslationKeys =
   | 'about.email_label'
   | 'about.legal_text'
   | 'about.legal_title'
-  | 'about.mascot_text'
-  | 'about.mascot_title'
   | 'about.notices_title'
   | 'about.responsibility_text'
   | 'about.responsibility_title'

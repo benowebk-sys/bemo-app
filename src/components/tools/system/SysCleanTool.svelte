@@ -107,7 +107,7 @@
     {/if}
   {/each}
   {#if scanned && !rules.length}
-    <div class="tools-empty"><img class="empty-state-art" src="/emoji/sparkles.png" alt="" width="72" height="72" /><h2>{$t("tools.sysclean.nothing")}</h2></div>
+    <div class="tools-empty"><img class="empty-state-art" src="/mascot/amazed.png" alt="" width="72" height="72" /><h2>{$t("tools.sysclean.nothing")}</h2></div>
   {/if}
 </div>
 

@@ -121,7 +121,7 @@ export function parseIgNodeToMediaItems(node: IgMediaNode, username: string): Me
         thumbnailUrl: node.display_url,
       })
     } else {
-      // Static video recovery (upstream v1.32.17): retain static video / post with missing direct video URL as photo
+      // Static video recovery (gallery-dl v1.32.17): retain static video / post with missing direct video URL as photo
       const candidate = node.image_versions2?.candidates?.[0]
       const photoUrl = candidate?.url || node.display_url
       if (photoUrl) {
@@ -238,7 +238,7 @@ export class InstagramExtractor implements Extractor {
   }
 
   async fetchHighlightsTray(userId: string, options: ExtractOptions): Promise<any[]> {
-    // 1. Try GraphQL PolarisProfileStoryHighlightsTrayContentQuery (gallery-dl upstream v1.32.16+)
+    // 1. Try GraphQL PolarisProfileStoryHighlightsTrayContentQuery (gallery-dl v1.32.16+)
     try {
       const variables = JSON.stringify({user_id: userId})
       const body = new URLSearchParams({

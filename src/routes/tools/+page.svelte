@@ -108,7 +108,7 @@
     </div>
   {:else if groups.length === 0}
     <div class="tools-empty">
-      <img class="empty-state-art" src="/emoji/magnifying_glass_tilted_left.png" alt="" width="96" height="96" />
+      <img class="empty-state-art" src="/mascot/nami.png" alt="" width="96" height="96" />
       <h2>{$t("tools.hub.empty_title")}</h2>
       <p>{$t("tools.hub.empty_desc")}</p>
     </div>

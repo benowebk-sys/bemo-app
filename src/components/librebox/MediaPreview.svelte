@@ -31,7 +31,7 @@
         />
       {:else}
         <div class="preview-fallback-art">
-          <img class="preview-art" src="/emoji/package.png" alt="" width="32" height="32" draggable="false" />
+          <img class="preview-art" src="/mascot/complete.png" alt="" width="32" height="32" draggable="false" />
         </div>
       {/if}
     </div>
