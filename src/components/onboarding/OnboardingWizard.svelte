@@ -6,6 +6,7 @@
   import { getSettings, updateSettings } from "$lib/stores/settings-store.svelte";
   import { completeOnboarding } from "$lib/stores/onboarding-store.svelte";
   import { refreshYtdlpStatus } from "$lib/stores/dependency-store.svelte";
+  import { showToast } from "$lib/stores/toast-store.svelte";
   import Mascot from "$components/mascot/Mascot.svelte";
 
   type DependencyStatus = {
@@ -15,7 +16,7 @@
   };
 
   const TOTAL_STEPS = 3;
-  const ENGINE_DEPS = new Set(["yt-dlp", "ffmpeg"]);
+  const ENGINE_DEPS = new Set(["yt-dlp", "FFmpeg"]);
 
   const LANGUAGES: [string, string][] = [
     ["en", "English"],
@@ -37,6 +38,7 @@
   let deps = $state<DependencyStatus[]>([]);
   let depsLoaded = $state(false);
   let installingDep = $state<string | null>(null);
+  let depPercent = $state<number | null>(null);
   let settings = $derived(getSettings());
 
   let missingDeps = $derived(deps.filter((d) => !d.installed));
@@ -63,14 +65,40 @@
     } catch {}
   }
 
+  // Acompanha o download do FFmpeg (bytes baixados / total) enquanto ele roda.
+  function startFfmpegProgressPoll(): () => void {
+    let stopped = false;
+    const timer = setInterval(async () => {
+      try {
+        const p = await invoke<{ active: boolean; downloaded: number; total: number }>(
+          "ffmpeg_download_progress",
+        );
+        if (stopped) return;
+        depPercent =
+          p.active && p.total > 0
+            ? Math.min(100, Math.round((p.downloaded / p.total) * 100))
+            : null;
+      } catch {}
+    }, 500);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }
+
   async function handleInstallDep(name: string) {
     installingDep = name;
+    const stopPoll = name === "FFmpeg" ? startFfmpegProgressPoll() : null;
     try {
       await invoke("install_dependency", { name });
       await loadDeps();
       await refreshYtdlpStatus();
-    } catch {} finally {
+    } catch {
+      showToast("error", $t("toast.download_error", { name }) as string);
+    } finally {
+      stopPoll?.();
       installingDep = null;
+      depPercent = null;
     }
   }
 
@@ -181,6 +209,10 @@
                 <span class="dep-name">{dep.name}</span>
                 {#if installingDep === dep.name}
                   <span class="spinner dep-spinner"></span>
+                  {#if depPercent !== null}
+                    <progress class="dep-progress" max="100" value={depPercent}></progress>
+                    <span class="dep-version">{depPercent}%</span>
+                  {/if}
                 {:else if dep.installed}
                   <span class="dep-version">{dep.version ? `v${dep.version}` : $t("settings.dependencies.status_installed")}</span>
                 {:else}
@@ -488,6 +520,11 @@
   .dep-spinner {
     width: 14px;
     height: 14px;
+  }
+
+  .dep-progress {
+    width: 120px;
+    height: 8px;
   }
 
   .deps-ready {

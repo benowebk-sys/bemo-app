@@ -1207,6 +1207,7 @@ pub fn run() {
             commands::tools::instagram::tool_ig_schedule_remove,
             commands::dependencies::check_ytdlp_available,
             commands::dependencies::install_dependency,
+            commands::dependencies::ffmpeg_download_progress,
             commands::dependencies::dependency_archived_versions,
             commands::diagnostics::flight_recorder_dump,
             commands::diagnostics::flight_recorder_clear,

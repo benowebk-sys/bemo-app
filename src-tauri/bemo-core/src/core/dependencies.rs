@@ -1,5 +1,6 @@
 use std::path::PathBuf;
 use std::process::Stdio;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use anyhow::anyhow;
 
@@ -419,37 +420,13 @@ async fn download_ffmpeg() -> anyhow::Result<PathBuf> {
     let downloads = ffmpeg_download_urls();
 
     let client = crate::core::http_client::apply_global_proxy(reqwest::Client::builder())
-        .timeout(std::time::Duration::from_secs(300))
+        .timeout(std::time::Duration::from_secs(1200))
         .build()?;
 
-    for (url, archive_type) in downloads {
+    for (url, archive_type, pinned_sha256) in downloads {
         tracing::info!("Downloading FFmpeg component from {}", url);
-        let response = client.get(url).send().await?;
-        if !response.status().is_success() {
-            return Err(anyhow!(
-                "Failed to download FFmpeg from {}: HTTP {}",
-                url,
-                response.status()
-            ));
-        }
-
         let temp_path = bin_dir.join(".ffmpeg_download.tmp");
-        let bytes = response.bytes().await?;
-        let data = bytes.to_vec();
-        let temp_clone = temp_path.clone();
-        tokio::task::spawn_blocking(move || std::fs::write(&temp_clone, &data))
-            .await
-            .map_err(|e| anyhow!("spawn_blocking failed: {}", e))??;
-
-        let file_size = std::fs::metadata(&temp_path)?.len();
-        if file_size < 1_000_000 {
-            let _ = std::fs::remove_file(&temp_path);
-            return Err(anyhow!(
-                "Downloaded file from {} is too small ({}B) — likely an error page",
-                url,
-                file_size
-            ));
-        }
+        fetch_ffmpeg_archive(&client, url, &temp_path, pinned_sha256).await?;
 
         match archive_type {
             ArchiveType::Zip => {
@@ -571,28 +548,32 @@ pub(crate) enum ArchiveType {
     TarXz,
 }
 
-fn ffmpeg_download_urls() -> Vec<(&'static str, ArchiveType)> {
+/// Build do FFmpeg para Windows x64: release fixa do BtbN (imutável por tag).
+/// Para trocar a versão, atualizar URL e hash juntos.
+const FFMPEG_WIN64_URL: &str = "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-N-129410-g7deb6639f9-win64-gpl.zip";
+const FFMPEG_WIN64_HASH: &str = "18fbb8bf7aea6afd9defd850778e71f5944131b7cab49f5e32931fe8826a3822";
+
+/// Fonte de download do FFmpeg: URL, formato, e SHA-256 esperado (quando fixado).
+pub(crate) type FfmpegSource = (&'static str, ArchiveType, Option<&'static str>);
+
+fn ffmpeg_download_urls() -> Vec<FfmpegSource> {
     ffmpeg_download_urls_for(std::env::consts::OS, std::env::consts::ARCH)
 }
 
-pub(crate) fn ffmpeg_download_urls_for(
-    target_os: &str,
-    target_arch: &str,
-) -> Vec<(&'static str, ArchiveType)> {
+pub(crate) fn ffmpeg_download_urls_for(target_os: &str, target_arch: &str) -> Vec<FfmpegSource> {
     if target_os == "windows" {
-        vec![(
-            "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip",
-            ArchiveType::Zip,
-        )]
+        vec![(FFMPEG_WIN64_URL, ArchiveType::Zip, Some(FFMPEG_WIN64_HASH))]
     } else if target_os == "macos" && target_arch == "aarch64" {
         vec![
             (
                 "https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/ffmpeg.zip",
                 ArchiveType::Zip,
+                None,
             ),
             (
                 "https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/ffprobe.zip",
                 ArchiveType::Zip,
+                None,
             ),
         ]
     } else if target_os == "macos" {
@@ -600,23 +581,158 @@ pub(crate) fn ffmpeg_download_urls_for(
             (
                 "https://evermeet.cx/ffmpeg/getrelease/zip",
                 ArchiveType::Zip,
+                None,
             ),
             (
                 "https://evermeet.cx/ffmpeg/getrelease/ffprobe/zip",
                 ArchiveType::Zip,
+                None,
             ),
         ]
     } else if target_arch == "aarch64" {
         vec![(
             "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linuxarm64-gpl.tar.xz",
             ArchiveType::TarXz,
+            None,
         )]
     } else {
         vec![(
             "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz",
             ArchiveType::TarXz,
+            None,
         )]
     }
+}
+
+// --- progresso do download do FFmpeg (lido pela tela de configuração) ---
+
+static FFMPEG_DL_ACTIVE: AtomicBool = AtomicBool::new(false);
+static FFMPEG_DL_DONE: AtomicU64 = AtomicU64::new(0);
+static FFMPEG_DL_TOTAL: AtomicU64 = AtomicU64::new(0);
+
+const FFMPEG_DOWNLOAD_ATTEMPTS: u32 = 3;
+
+/// Estado do download do FFmpeg: (em andamento, bytes baixados, bytes totais).
+/// `total` é 0 quando o servidor não informa o tamanho.
+pub fn ffmpeg_download_progress() -> (bool, u64, u64) {
+    (
+        FFMPEG_DL_ACTIVE.load(Ordering::Relaxed),
+        FFMPEG_DL_DONE.load(Ordering::Relaxed),
+        FFMPEG_DL_TOTAL.load(Ordering::Relaxed),
+    )
+}
+
+struct FfmpegDownloadGuard;
+
+impl FfmpegDownloadGuard {
+    fn start() -> Self {
+        FFMPEG_DL_DONE.store(0, Ordering::Relaxed);
+        FFMPEG_DL_TOTAL.store(0, Ordering::Relaxed);
+        FFMPEG_DL_ACTIVE.store(true, Ordering::Relaxed);
+        Self
+    }
+}
+
+impl Drop for FfmpegDownloadGuard {
+    fn drop(&mut self) {
+        FFMPEG_DL_ACTIVE.store(false, Ordering::Relaxed);
+    }
+}
+
+/// Baixa o arquivo para `dest` com tentativas, e confere o SHA-256 fixado antes
+/// de qualquer extração. Falha de rede ou de hash descarta o arquivo parcial e
+/// tenta de novo; depois de todas as tentativas, o erro sobe e nada é instalado.
+async fn fetch_ffmpeg_archive(
+    client: &reqwest::Client,
+    url: &str,
+    dest: &std::path::Path,
+    expected_sha256: Option<&str>,
+) -> anyhow::Result<()> {
+    let _active = FfmpegDownloadGuard::start();
+    let mut last_error = anyhow!("FFmpeg download failed");
+    for attempt in 1..=FFMPEG_DOWNLOAD_ATTEMPTS {
+        match fetch_ffmpeg_archive_once(client, url, dest, expected_sha256).await {
+            Ok(()) => return Ok(()),
+            Err(e) => {
+                tracing::warn!(
+                    "[dependencies] FFmpeg download attempt {}/{} failed: {}",
+                    attempt,
+                    FFMPEG_DOWNLOAD_ATTEMPTS,
+                    e
+                );
+                let _ = tokio::fs::remove_file(dest).await;
+                last_error = e;
+                if attempt < FFMPEG_DOWNLOAD_ATTEMPTS {
+                    tokio::time::sleep(std::time::Duration::from_secs(2 * attempt as u64)).await;
+                }
+            }
+        }
+    }
+    Err(last_error)
+}
+
+async fn fetch_ffmpeg_archive_once(
+    client: &reqwest::Client,
+    url: &str,
+    dest: &std::path::Path,
+    expected_sha256: Option<&str>,
+) -> anyhow::Result<()> {
+    use sha2::{Digest, Sha256};
+    use tokio::io::AsyncWriteExt;
+
+    let mut response = client
+        .get(url)
+        .send()
+        .await
+        .map_err(|e| anyhow!("Failed to download FFmpeg: {}", e))?;
+    if !response.status().is_success() {
+        return Err(anyhow!("Failed to download FFmpeg from {}: HTTP {}", url, response.status()));
+    }
+    FFMPEG_DL_TOTAL.store(response.content_length().unwrap_or(0), Ordering::Relaxed);
+    FFMPEG_DL_DONE.store(0, Ordering::Relaxed);
+
+    let mut file = tokio::fs::File::create(dest).await?;
+    let mut hasher = Sha256::new();
+    let mut written: u64 = 0;
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|e| anyhow!("FFmpeg download interrupted: {}", e))?
+    {
+        hasher.update(&chunk);
+        file.write_all(&chunk).await?;
+        written += chunk.len() as u64;
+        FFMPEG_DL_DONE.store(written, Ordering::Relaxed);
+    }
+    file.flush().await?;
+    drop(file);
+
+    if written < 1_000_000 {
+        return Err(anyhow!(
+            "Downloaded FFmpeg archive is too small ({}B) — likely an error page",
+            written
+        ));
+    }
+
+    match expected_sha256 {
+        Some(expected) => {
+            let actual: String = hasher
+                .finalize()
+                .iter()
+                .map(|b| format!("{:02x}", b))
+                .collect();
+            if actual != expected.to_lowercase() {
+                return Err(anyhow!(
+                    "FFmpeg archive checksum does not match (expected {}, got {})",
+                    expected,
+                    actual
+                ));
+            }
+            tracing::info!("[integrity] FFmpeg archive verified (sha256 confere)");
+        }
+        None => tracing::warn!("[integrity] FFmpeg source {} has no pinned checksum", url),
+    }
+    Ok(())
 }
 
 async fn extract_zip_ffmpeg(
@@ -1127,6 +1243,10 @@ mod integrity_tests {
         assert_eq!(win.len(), 1);
         assert!(win[0].0.contains("win64"));
         assert_eq!(win[0].1, ArchiveType::Zip);
+        // Windows é o único alvo com hash fixado: release imutável do BtbN.
+        assert!(win[0].0.contains("/autobuild-"));
+        assert_eq!(win[0].2.map(|h| h.len()), Some(64));
+        assert!(mac_arm[0].2.is_none());
 
         let linux_arm = ffmpeg_download_urls_for("linux", "aarch64");
         assert_eq!(linux_arm.len(), 1);

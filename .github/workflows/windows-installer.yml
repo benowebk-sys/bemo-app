@@ -1,8 +1,9 @@
 name: Windows installer
 
-# Builds the Windows NSIS installer and bundles yt-dlp and ffmpeg inside it.
-# The installer copies those two tools into the app data folder the app
-# already looks in, so they work without a first-run download.
+# Builds the Windows NSIS installer. The installer ships only the app: yt-dlp
+# and ffmpeg are downloaded by the app on first run (ffmpeg from the release pinned
+# in dependencies.rs and checked by SHA-256; yt-dlp checked against its SHA2-256SUMS).
+# This workflow verifies that pinned download and measures the sizes.
 # No updater artifacts and no signing keys are used here.
 
 on:
@@ -46,15 +47,39 @@ jobs:
         with:
           workspaces: './src-tauri -> target'
 
-      - name: Download yt-dlp and ffmpeg for bundling
+      # Not bundled: the app downloads these on first run. This step fetches the
+      # same pinned ffmpeg release the app uses (URL and hash read from
+      # dependencies.rs), checks its SHA-256, and measures what first run adds.
+      - name: Verify pinned FFmpeg and measure first-run tools
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $dest = Join-Path $env:GITHUB_WORKSPACE 'src-tauri/resources/bin'
-          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          $src = Get-Content -Raw -Path (Join-Path $env:GITHUB_WORKSPACE 'src-tauri/bemo-core/src/core/dependencies.rs')
+          $urlMatch = [regex]::Match($src, 'FFMPEG_WIN64_URL: &str = "([^"]+)"')
+          $shaMatch = [regex]::Match($src, 'FFMPEG_WIN64_HASH: &str = "([0-9a-f]{64})"')
+          if (-not $urlMatch.Success -or -not $shaMatch.Success) { throw 'FFmpeg pin not found in dependencies.rs' }
+          $ffUrl = $urlMatch.Groups[1].Value
+          $ffSha = $shaMatch.Groups[1].Value
+
+          $tools = Join-Path $env:RUNNER_TEMP 'first-run-tools'
+          New-Item -ItemType Directory -Force -Path $tools | Out-Null
+
+          # ffmpeg and ffprobe: pinned archive, verified before extraction.
+          $zip = Join-Path $env:RUNNER_TEMP 'ffmpeg.zip'
+          Invoke-WebRequest -Uri $ffUrl -OutFile $zip -UseBasicParsing
+          $actualZip = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash.ToLower()
+          if ($actualZip -ne $ffSha) { throw "FFmpeg archive hash mismatch: expected $ffSha, got $actualZip" }
+          Write-Host "FFmpeg archive verified ($actualZip)"
+          $extract = Join-Path $env:RUNNER_TEMP 'ffmpeg-extract'
+          Expand-Archive -Path $zip -DestinationPath $extract -Force
+          foreach ($name in @('ffmpeg.exe', 'ffprobe.exe')) {
+            $found = Get-ChildItem -Path $extract -Recurse -Filter $name | Select-Object -First 1
+            if (-not $found) { throw "$name not found in the ffmpeg archive" }
+            Copy-Item -Path $found.FullName -Destination (Join-Path $tools $name) -Force
+          }
 
           # yt-dlp: official release asset, checked against the published SHA2-256SUMS.
-          $ytdlp = Join-Path $dest 'yt-dlp.exe'
+          $ytdlp = Join-Path $tools 'yt-dlp.exe'
           Invoke-WebRequest -Uri 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe' -OutFile $ytdlp -UseBasicParsing
           $sumsFile = Join-Path $env:RUNNER_TEMP 'SHA2-256SUMS'
           Invoke-WebRequest -Uri 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS' -OutFile $sumsFile -UseBasicParsing
@@ -66,23 +91,12 @@ jobs:
           if ($expected -ne $actual) { throw "yt-dlp.exe hash mismatch: expected $expected, got $actual" }
           Write-Host "yt-dlp.exe verified ($actual)"
 
-          # ffmpeg and ffprobe: same GPL Windows build the app downloads for itself.
-          $zip = Join-Path $env:RUNNER_TEMP 'ffmpeg.zip'
-          Invoke-WebRequest -Uri 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip' -OutFile $zip -UseBasicParsing
-          $extract = Join-Path $env:RUNNER_TEMP 'ffmpeg-extract'
-          Expand-Archive -Path $zip -DestinationPath $extract -Force
-          foreach ($name in @('ffmpeg.exe', 'ffprobe.exe')) {
-            $found = Get-ChildItem -Path $extract -Recurse -Filter $name | Select-Object -First 1
-            if (-not $found) { throw "$name not found in the ffmpeg archive" }
-            Copy-Item -Path $found.FullName -Destination (Join-Path $dest $name) -Force
-          }
-          Get-ChildItem $dest | ForEach-Object { Write-Host ("{0}  {1:N1} MB" -f $_.Name, ($_.Length / 1MB)) }
-
-          & (Join-Path $dest 'ffmpeg.exe') -version | Select-Object -First 1
-          & (Join-Path $dest 'yt-dlp.exe') --version
+          Get-ChildItem $tools | ForEach-Object { Write-Host ("{0}  {1:N1} MB" -f $_.Name, ($_.Length / 1MB)) }
+          & (Join-Path $tools 'ffmpeg.exe') -version | Select-Object -First 1
+          & $ytdlp --version
 
       - name: Build Windows NSIS installer
-        run: pnpm tauri build --bundles nsis --config src-tauri/tauri.windows-bundle.json
+        run: pnpm tauri build --bundles nsis
 
       - name: Report installer size
         shell: pwsh
@@ -101,8 +115,9 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # Installs silently, checks that the bundled tools landed in the app data
-      # folder and run, measures the installed size, then uninstalls.
+      # Installs silently, checks that no tools are inside the install folder,
+      # reports the installed size (largest files first), estimates the size
+      # after first run, then uninstalls.
       - name: Silent install check and installed size
         shell: pwsh
         run: |
@@ -111,17 +126,18 @@ jobs:
           $install = Join-Path $env:RUNNER_TEMP 'bemo-install'
           Start-Process -FilePath $setup.FullName -ArgumentList '/S', "/D=$install" -Wait
 
-          $appData = Join-Path $env:APPDATA 'com.belalmohamed.bemodownloader'
-          $toolDir = Join-Path $appData 'bin'
-          foreach ($name in @('yt-dlp.exe', 'ffmpeg.exe', 'ffprobe.exe')) {
-            if (-not (Test-Path (Join-Path $toolDir $name))) { throw "$name missing from $toolDir after install" }
-          }
-          & (Join-Path $toolDir 'ffmpeg.exe') -version | Select-Object -First 1
-          & (Join-Path $toolDir 'yt-dlp.exe') --version
+          if (Test-Path (Join-Path $install 'bin')) { throw 'a tools folder was left in the install folder' }
+          $bundled = Get-ChildItem $install -Recurse -File | Where-Object { $_.Name -in @('yt-dlp.exe', 'ffmpeg.exe', 'ffprobe.exe') }
+          if ($bundled) { throw 'tools are still bundled in the install folder' }
 
           $installBytes = (Get-ChildItem $install -Recurse -File | Measure-Object -Property Length -Sum).Sum
-          $toolBytes = (Get-ChildItem $toolDir -File | Measure-Object -Property Length -Sum).Sum
-          $line = 'Installed folder: {0:N1} MB; tools in app data: {1:N1} MB; total: {2:N1} MB' -f ($installBytes / 1MB), ($toolBytes / 1MB), (($installBytes + $toolBytes) / 1MB)
+          $tools = Join-Path $env:RUNNER_TEMP 'first-run-tools'
+          $toolBytes = (Get-ChildItem $tools -File | Measure-Object -Property Length -Sum).Sum
+          Write-Host 'Largest installed files:'
+          Get-ChildItem $install -Recurse -File | Sort-Object Length -Descending | Select-Object -First 12 | ForEach-Object {
+            Write-Host ("  {0}  {1:N1} MB" -f $_.Name, ($_.Length / 1MB))
+          }
+          $line = 'Installed folder: {0:N1} MB; tools the app downloads on first run: {1:N1} MB; estimated total after first run: {2:N1} MB' -f ($installBytes / 1MB), ($toolBytes / 1MB), (($installBytes + $toolBytes) / 1MB)
           Write-Host $line
           Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $line
 
@@ -129,4 +145,7 @@ jobs:
           if (Test-Path $uninstaller) {
             Start-Process -FilePath $uninstaller -ArgumentList '/S' -Wait
           }
-          if (Test-Path (Join-Path $toolDir 'ffmpeg.exe')) { throw 'ffmpeg.exe still present after uninstall' }
+          if (Test-Path $install) {
+            $left = Get-ChildItem $install -Recurse -File -ErrorAction SilentlyContinue
+            if ($left) { Write-Host "Files left after uninstall: $($left.Count)" }
+          }

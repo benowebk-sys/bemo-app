@@ -136,6 +136,24 @@ pub async fn check_ytdlp_available() -> Result<bool, String> {
     Ok(crate::core::ytdlp::find_ytdlp_cached().await.is_some())
 }
 
+#[derive(Serialize)]
+pub struct FfmpegDownloadProgress {
+    pub active: bool,
+    pub downloaded: u64,
+    pub total: u64,
+}
+
+/// Progresso do download do FFmpeg, consultado pela tela de configuração.
+#[tauri::command]
+pub async fn ffmpeg_download_progress() -> Result<FfmpegDownloadProgress, String> {
+    let (active, downloaded, total) = dependencies::ffmpeg_download_progress();
+    Ok(FfmpegDownloadProgress {
+        active,
+        downloaded,
+        total,
+    })
+}
+
 #[tauri::command]
 pub async fn install_dependency(
     name: String,

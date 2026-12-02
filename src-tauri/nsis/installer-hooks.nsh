@@ -5,22 +5,10 @@
 !macro NSIS_HOOK_PREINSTALL
 !macroend
 
-; The app looks for yt-dlp and ffmpeg in its data folder (bin). The installer
-; ships them in $INSTDIR\bin; after the copy they are moved into the data folder
-; so the app finds them on first run and the install folder stays small.
-!macro BEMO_MOVE_TOOL NAME
-  IfFileExists "$INSTDIR\bin\${NAME}" 0 +4
-  CopyFiles /SILENT "$INSTDIR\bin\${NAME}" "$APPDATA\com.belalmohamed.bemodownloader\bin\${NAME}"
-  IfFileExists "$APPDATA\com.belalmohamed.bemodownloader\bin\${NAME}" 0 +2
-  Delete "$INSTDIR\bin\${NAME}"
-!macroend
-
+; The installer ships only the app. yt-dlp and ffmpeg are not bundled: the app
+; downloads them into its data folder (bin) on first run, checked by SHA-256,
+; so the installer stays small and every tool keeps its full features.
 !macro NSIS_HOOK_POSTINSTALL
-  CreateDirectory "$APPDATA\com.belalmohamed.bemodownloader\bin"
-  !insertmacro BEMO_MOVE_TOOL "yt-dlp.exe"
-  !insertmacro BEMO_MOVE_TOOL "ffmpeg.exe"
-  !insertmacro BEMO_MOVE_TOOL "ffprobe.exe"
-  RMDir "$INSTDIR\bin"
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
