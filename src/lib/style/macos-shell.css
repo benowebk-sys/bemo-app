@@ -448,7 +448,7 @@
     --tile-size: 26px;
   }
 
-  .mac-nav-item :global(.nav-penguin) {
+  .mac-nav-item :global(.nav-boy) {
     --icon-size: 26px;
   }
 }

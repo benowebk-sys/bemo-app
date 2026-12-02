@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Bemo Downloader navigation icon with high-resolution multi-density penguin artwork.
+   * Bemo Downloader navigation icon with high-resolution multi-density boy mascot artwork.
    */
   let {
     icon,
@@ -9,12 +9,12 @@
     active = false,
   }: { icon: string; iconSvg?: string; size?: number; active?: boolean } = $props();
 
-  const PENGUIN_ICONS: Record<string, string> = {
+  const BOY_ICONS: Record<string, string> = {
     home: "home",
     downloads: "downloads",
     tools: "tools",
-    bemo_ai: "bemo_ai",
-    store: "store",
+    bemo_ai: "nami",
+    store: "marketplace",
     settings: "settings",
     about: "about",
     convert: "convert",
@@ -28,25 +28,25 @@
     plugin: { glyph: "puzzle-piece", from: "#8E8E93", to: "#5C5C60" },
   };
 
-  let penguin = $derived(PENGUIN_ICONS[icon]);
+  let boyFile = $derived(BOY_ICONS[icon]);
   let tile = $derived(TILES[icon] ?? TILES.plugin);
   let glyphSize = $derived(Math.round(size * 0.64));
 </script>
 
-{#if penguin}
+{#if boyFile}
   <span
-    class="nav-icon nav-penguin"
+    class="nav-icon nav-boy"
     class:nav-icon-active={active}
     style:--icon-size="{size}px"
     aria-hidden="true"
   >
     <img
-      src="/icons/nav/{penguin}-32.png"
-      srcset="/icons/nav/{penguin}-32.png 1x, /icons/nav/{penguin}-64.png 2x"
+      src="/icons/nav/{boyFile}-32.png"
+      srcset="/icons/nav/{boyFile}-32.png 1x, /icons/nav/{boyFile}-64.png 2x"
       alt=""
       width={size}
       height={size}
-      class="nav-penguin-img"
+      class="nav-boy-img"
       draggable="false"
       decoding="async"
     />
@@ -80,7 +80,7 @@
 {/if}
 
 <style>
-  .nav-penguin {
+  .nav-boy {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -89,7 +89,7 @@
     flex-shrink: 0;
   }
 
-  .nav-penguin-img {
+  .nav-boy-img {
     width: var(--icon-size);
     height: var(--icon-size);
     object-fit: contain;
@@ -99,11 +99,11 @@
     transition: transform 0.15s var(--ease-out, ease-out);
   }
 
-  .nav-icon-active .nav-penguin-img {
+  .nav-icon-active .nav-boy-img {
     transform: scale(1.08);
   }
 
-  :global(.mac-nav-item:hover) .nav-penguin-img:not(.nav-icon-active) {
+  :global(.mac-nav-item:hover) .nav-boy-img:not(.nav-icon-active) {
     transform: scale(1.08);
   }
 
@@ -141,11 +141,11 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .nav-penguin-img,
+    .nav-boy-img,
     .nav-tile {
       transition: none;
     }
-    :global(.mac-nav-item:hover) .nav-penguin-img:not(.nav-icon-active),
+    :global(.mac-nav-item:hover) .nav-boy-img:not(.nav-icon-active),
     :global(.mac-nav-item:hover) .nav-tile:not(.nav-icon-active) {
       transform: none;
     }
