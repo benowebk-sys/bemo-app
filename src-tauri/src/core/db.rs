@@ -58,3 +58,9 @@ pub fn with_conn<T>(f: impl FnOnce(&Connection) -> rusqlite::Result<T>) -> Optio
         }
     }
 }
+
+/// Compacta o banco local (VACUUM). A UI chama isso no maximo uma vez por semana.
+pub fn vacuum() -> Result<(), String> {
+    with_conn(|c| c.execute_batch("VACUUM"))
+        .ok_or_else(|| "banco de dados indisponivel".to_string())
+}

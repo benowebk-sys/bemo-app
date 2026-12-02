@@ -3,6 +3,12 @@ pub async fn get_hwaccel_info() -> bemo_core::core::hwaccel::HwAccelInfo {
     bemo_core::core::hwaccel::detect_hwaccel().await
 }
 
+/// Compacta o banco local. Chamado pela UI no maximo uma vez por semana.
+#[tauri::command]
+pub fn db_vacuum() -> Result<(), String> {
+    crate::core::db::vacuum()
+}
+
 #[tauri::command]
 pub fn diagnose_download_error(stderr: String) -> Option<crate::core::root_cause::Diagnosis> {
     crate::core::root_cause::diagnose(&stderr)
