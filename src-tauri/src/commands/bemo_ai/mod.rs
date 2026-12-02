@@ -618,8 +618,8 @@ mod tests {
             "https://www.tiktok.com/@creator"
         );
         assert_eq!(
-            normalize_profile_url("x", "Belal Mohamed"),
-            "https://x.com/sample-user"
+            normalize_profile_url("x", "belal_mohamed"),
+            "https://x.com/belal_mohamed"
         );
         assert_eq!(
             normalize_profile_url(
