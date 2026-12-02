@@ -1,6 +1,6 @@
 # Bemo Downloader
 
-Bemo Downloader is a desktop downloader and media toolbox for Windows, macOS and Linux, built with Tauri v2 (Rust) and SvelteKit.
+Bemo Downloader is a Windows desktop downloader and media toolbox, built with Tauri v2 (Rust) and SvelteKit.
 
 It downloads video, audio, images, documents and course material from supported sites, keeps a history of what you grabbed, and can be extended with plugins from the built-in Store. Bemo AI is the assistant inside the app.
 
@@ -17,7 +17,7 @@ This is a private project for personal use. It is not published or licensed for 
 
 ## Development
 
-Requirements: Node.js, pnpm, Rust (toolchain pinned in `rust-toolchain.toml`) and the Tauri v2 system prerequisites for your OS.
+Requirements: Node.js, pnpm, Rust (toolchain pinned in `rust-toolchain.toml`) and the Tauri v2 system prerequisites for Windows.
 
 ```bash
 pnpm install

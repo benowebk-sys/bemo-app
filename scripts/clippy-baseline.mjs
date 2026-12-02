@@ -13,9 +13,8 @@
 //   node scripts/clippy-baseline.mjs --check    reprova se piorou
 //   node scripts/clippy-baseline.mjs --update   regrava o baseline
 //
-// Roda em um SO só (ubuntu na CI): clippy enxerga código diferente por
-// `#[cfg(target_os)]`, então um baseline único não descreve as três
-// plataformas. Um baseline por SO seria possível, e é dívida registrada.
+// Roda em um SO só (windows na CI, o unico alvo do produto). Um arquivo por
+// SO continua valendo para quem rodar em outro sistema localmente.
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
