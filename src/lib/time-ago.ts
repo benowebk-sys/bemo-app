@@ -9,16 +9,25 @@ interface LocaleStrings {
   yearsAgo: (n: number) => string;
 }
 
+// Arabic (MSA) relative times with the usual plural forms:
+// 1 = singular, 2 = dual, 3-10 = plural, 11+ = singular accusative.
+function arPlural(n: number, one: string, two: string, few: string, many: string): string {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return `${n} ${few}`;
+  return `${n} ${many}`;
+}
+
 const LOCALES: Record<string, LocaleStrings> = {
-  pt: {
-    now: "agora",
-    minAgo: (n) => `há ${n} min`,
-    hourAgo: (n) => `há ${n} h`,
-    yesterday: "ontem",
-    days: ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"],
-    daysAgo: (n) => `há ${n} dias`,
-    monthsAgo: (n) => `há ${n} ${n === 1 ? "mês" : "meses"}`,
-    yearsAgo: (n) => `há ${n} ${n === 1 ? "ano" : "anos"}`,
+  ar: {
+    now: "الآن",
+    minAgo: (n) => `منذ ${arPlural(n, "دقيقة", "دقيقتين", "دقائق", "دقيقة")}`,
+    hourAgo: (n) => `منذ ${arPlural(n, "ساعة", "ساعتين", "ساعات", "ساعة")}`,
+    yesterday: "أمس",
+    days: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+    daysAgo: (n) => `منذ ${arPlural(n, "يوم", "يومين", "أيام", "يومًا")}`,
+    monthsAgo: (n) => `منذ ${arPlural(n, "شهر", "شهرين", "أشهر", "شهرًا")}`,
+    yearsAgo: (n) => `منذ ${arPlural(n, "سنة", "سنتين", "سنوات", "سنة")}`,
   },
   en: {
     now: "now",
@@ -32,15 +41,20 @@ const LOCALES: Record<string, LocaleStrings> = {
   },
 };
 
+/** Maps any app locale code to one of the two supported relative-time tables. */
+export function timeAgoLocale(locale: string | null | undefined): "ar" | "en" {
+  return (locale ?? "").toLowerCase().startsWith("ar") ? "ar" : "en";
+}
+
 export default function timeAgo(
   input: Date | string | number | null | undefined,
-  locale: string = "pt",
+  locale: string = "en",
 ): string {
   if (input === null || input === undefined) return "";
   const d = input instanceof Date ? input : new Date(input);
   if (isNaN(d.getTime())) return "";
 
-  const L = LOCALES[locale] ?? LOCALES.pt;
+  const L = LOCALES[timeAgoLocale(locale)];
   const now = Date.now();
   const diffSec = Math.floor((now - d.getTime()) / 1000);
 

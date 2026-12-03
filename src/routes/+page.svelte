@@ -19,6 +19,7 @@
   import HomeUrlBar from "$components/home/HomeUrlBar.svelte";
   import HomeInspector from "$components/home/HomeInspector.svelte";
   import VideoOrListChoice from "$components/home/VideoOrListChoice.svelte";
+  import SupportedServices from "$components/services/SupportedServices.svelte";
   import { videoOrListLink } from "$lib/home/video-or-list";
   import {
     type LibreState,
@@ -1029,6 +1030,15 @@
     }
   }
 
+  // Brand names are proper nouns, so they stay untranslated. Only platforms with
+  // an icon in static/brands are listed; the expander below covers the rest.
+  const homePlatforms: { icon: string; name: string; color: string }[] = [
+    { icon: "youtube", name: "YouTube", color: "#FF0000" },
+    { icon: "facebook", name: "Facebook", color: "#1877F2" },
+    { icon: "instagram", name: "Instagram", color: "#E1306C" },
+    { icon: "tiktok", name: "TikTok", color: "var(--text)" },
+  ];
+
   function handleHomeMoreAction(action: MoreAction) {
     if (action === "advanced") {
       advancedMode = true;
@@ -1152,6 +1162,40 @@
                 })}
               </a>
             {/if}
+
+            <div class="home-extras">
+              <div class="home-secondary home-action-row">
+                <button type="button" class="home-secondary-link" onclick={() => handleHomeMoreAction("batch")}>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+                  {$t('home.action_batch')}
+                </button>
+                <button type="button" class="home-secondary-link" onclick={() => handleHomeMoreAction("torrent")}>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg>
+                  {$t('home.action_torrent')}
+                </button>
+                <button type="button" class="home-secondary-link" onclick={() => handleHomeMoreAction("p2p")}>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" /></svg>
+                  {$t('home.action_p2p')}
+                </button>
+                <button type="button" class="home-secondary-link" onclick={() => handleHomeMoreAction("advanced")}>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6M12 19h8" /></svg>
+                  {$t('home.action_advanced')}
+                </button>
+              </div>
+
+              <p class="home-hint">{$t('home.value_first')}</p>
+
+              <ul class="home-platforms">
+                {#each homePlatforms as platform (platform.icon)}
+                  <li class="home-platform">
+                    <span class="home-platform-icon" style:--brand-icon={`url(/brands/${platform.icon}.svg)`} style:--brand-color={platform.color} aria-hidden="true"></span>
+                    <span>{platform.name}</span>
+                  </li>
+                {/each}
+              </ul>
+
+              <SupportedServices />
+            </div>
 
           {:else if libreState.kind === "batch"}
             <div class="batch-options">

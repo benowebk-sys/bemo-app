@@ -20,17 +20,6 @@
 
   const LANGUAGES: [string, string][] = [
     ["en", "English"],
-    ["pt", "Português"],
-    ["es", "Español"],
-    ["ru", "Русский"],
-    ["zh", "中文"],
-    ["zh-TW", "繁體中文"],
-    ["ja", "日本語"],
-    ["it", "Italiano"],
-    ["fr", "Français"],
-    ["el", "Ελληνικά"],
-    ["fa", "فارسی"],
-    ["lo", "ລາວ"],
     ["ar", "العربية"],
   ];
 

@@ -37,7 +37,7 @@
   import { getSettings, updateSettings } from "$lib/stores/settings-store.svelte";
   import { locale as i18nLocale } from "$lib/i18n";
   import { get } from "svelte/store";
-  import timeAgo from "$lib/time-ago";
+  import timeAgo, { timeAgoLocale } from "$lib/time-ago";
   import { stopDownload as stopBemoAiDownload } from "$lib/stores/bemo_ai_download_store.svelte";
 
 
@@ -500,8 +500,7 @@
   function fmtHistoryTime(unixSec: number): string {
     const ms = unixSec * 1000;
     const loc = get(i18nLocale) || "en";
-    const lookup = loc.startsWith("pt") ? "pt" : "en";
-    return timeAgo(ms, lookup);
+    return timeAgo(ms, timeAgoLocale(loc));
   }
 
 

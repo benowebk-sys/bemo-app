@@ -84,9 +84,8 @@ export type TranslationKeys =\n`;
   fs.writeFileSync(outputFile, output, "utf-8");
   console.log(`Generated ${keys.length} translation keys in keys.ts`);
 
-  const otherLocales = fs
-    .readdirSync(i18nDir)
-    .filter((f) => f.endsWith(".json") && f !== "en.json");
+  // The app ships English and Arabic only, so Arabic is the one locale checked against en.json.
+  const otherLocales = ["ar.json"].filter((f) => fs.existsSync(path.join(i18nDir, f)));
 
   let hadMismatch = false;
   const enKeySet = new Set(keys);

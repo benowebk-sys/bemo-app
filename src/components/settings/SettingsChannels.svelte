@@ -4,7 +4,7 @@
   import { t, locale as i18nLocale } from "$lib/i18n";
   import { get } from "svelte/store";
   import { showToast } from "$lib/stores/toast-store.svelte";
-  import timeAgo from "$lib/time-ago";
+  import timeAgo, { timeAgoLocale } from "$lib/time-ago";
 
   type Channel = {
     id: string;
@@ -96,7 +96,7 @@
   function lastChecked(ms: number | null): string {
     if (!ms) return $t("settings.channels.never") as string;
     const loc = get(i18nLocale) || "en";
-    return timeAgo(ms, loc.startsWith("pt") ? "pt" : "en");
+    return timeAgo(ms, timeAgoLocale(loc));
   }
 
   function onIntervalChange(id: string, e: Event) {

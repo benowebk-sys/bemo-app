@@ -3681,19 +3681,8 @@
       "theme_system": "النظام",
       "more_themes": "سمات أخرى",
       "language": "اللغة",
-      "lang_pt": "Português",
       "lang_en": "English",
-      "lang_ru": "Русский",
-      "lang_zh": "中文",
-      "lang_zh_tw": "الصينية (التقليدية)",
-      "lang_ja": "日本語",
-      "lang_it": "Italiano",
-      "lang_fr": "Français",
-      "lang_es": "Español",
-      "lang_el": "Ελληνικά",
-      "lang_fa": "فارسی",
-      "lang_ar": "العربية",
-      "lang_lo": "ລາວ"
+      "lang_ar": "العربية"
     },
     "download": {
       "default_output_dir": "المجلد الافتراضي",

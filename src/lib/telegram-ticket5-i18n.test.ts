@@ -2,20 +2,7 @@ import { describe, it, expect } from "vitest";
 import fs from "fs";
 import path from "path";
 
-const LOCALES = [
-  "en",
-  "ru",
-  "el",
-  "pt",
-  "zh",
-  "zh-TW",
-  "ja",
-  "it",
-  "fr",
-  "es",
-  "fa",
-  "lo",
-];
+const LOCALES = ["en", "ar"];
 
 const NON_EN_LOCALES = LOCALES.filter((l) => l !== "en");
 
@@ -59,7 +46,7 @@ function getDeepValue(obj: any, pathStr: string): string | undefined {
 describe("Telegram Ticket 05 i18n Browser Translations Parity", () => {
   const i18nDir = path.resolve(__dirname, "i18n");
 
-  it("all 12 locales have study.library.telegram defined with full key parity", () => {
+  it("all locales have study.library.telegram defined with full key parity", () => {
     const enPath = path.join(i18nDir, "en.json");
     const enData = JSON.parse(fs.readFileSync(enPath, "utf8"));
     const enBrowser = enData?.study?.library?.telegram;
@@ -104,46 +91,22 @@ describe("Telegram Ticket 05 i18n Browser Translations Parity", () => {
       expect(regex.test(val), `${locale} ${key} "${val}" must contain ${scriptName}`).toBe(true);
     };
 
-    // Persian (fa)
-    checkScript("fa", "filter_photo", /[\u0600-\u06FF]/, "Persian/Arabic script");
-    checkScript("fa", "chats_title", /[\u0600-\u06FF]/, "Persian/Arabic script");
-    checkScript("fa", "ctx_mark_read", /[\u0600-\u06FF]/, "Persian/Arabic script");
-
-    // Greek (el)
-    checkScript("el", "filter_photo", /[\u0370-\u03FF]/, "Greek script");
-    checkScript("el", "chats_title", /[\u0370-\u03FF]/, "Greek script");
-
-    // Simplified Chinese (zh)
-    checkScript("zh", "filter_photo", /[\u4E00-\u9FFF]/, "CJK characters");
-    checkScript("zh", "chats_title", /[\u4E00-\u9FFF]/, "CJK characters");
-
-    // Traditional Chinese (zh-TW)
-    checkScript("zh-TW", "filter_photo", /[\u4E00-\u9FFF]/, "Traditional CJK characters");
-    checkScript("zh-TW", "chats_title", /[\u4E00-\u9FFF]/, "Traditional CJK characters");
-
-    // Japanese (ja)
-    checkScript("ja", "filter_photo", /[\u3040-\u30FF\u4E00-\u9FFF]/, "Japanese script");
-    checkScript("ja", "chats_title", /[\u3040-\u30FF\u4E00-\u9FFF]/, "Japanese script");
-
-    // Russian (ru)
-    checkScript("ru", "filter_photo", /[\u0400-\u04FF]/, "Cyrillic script");
-    checkScript("ru", "chats_title", /[\u0400-\u04FF]/, "Cyrillic script");
-
-    // Lao (lo)
-    checkScript("lo", "filter_photo", /[\u0E80-\u0EFF]/, "Lao script");
+    // Arabic (ar)
+    checkScript("ar", "filter_photo", /[\u0600-\u06FF]/, "Arabic script");
+    checkScript("ar", "chats_title", /[\u0600-\u06FF]/, "Arabic script");
   });
 
-  it("validates Persian (fa) base telegram authentication keys are in Persian script", () => {
-    const faPath = path.join(i18nDir, "fa.json");
-    const faData = JSON.parse(fs.readFileSync(faPath, "utf8"));
-    const faTel = faData.telegram || {};
+  it("validates Arabic (ar) base telegram authentication keys are in Arabic script", () => {
+    const arPath = path.join(i18nDir, "ar.json");
+    const arData = JSON.parse(fs.readFileSync(arPath, "utf8"));
+    const arTel = arData.telegram || {};
 
-    const requiredFaKeys = ["login", "logout", "logged_as", "send_code", "loading_chats"];
-    for (const key of requiredFaKeys) {
-      const val = faTel[key] || "";
+    const requiredArKeys = ["login", "logout", "logged_as", "send_code", "loading_chats"];
+    for (const key of requiredArKeys) {
+      const val = arTel[key] || "";
       expect(
         /[\u0600-\u06FF]/.test(val),
-        `fa telegram.${key} ("${val}") must be translated in Persian script`
+        `ar telegram.${key} ("${val}") must be translated in Arabic script`
       ).toBe(true);
     }
   });

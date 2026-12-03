@@ -96,7 +96,7 @@
     onfocus={(e) => showTip(e, title)}
     onblur={hideTip}
   >
-    <NavIcon icon={item.icon} iconSvg={item.iconSvg} size={collapsed ? 30 : 26} {active} />
+    <NavIcon icon={item.icon} iconSvg={item.iconSvg} size={40} {active} />
     <span class="mac-nav-label">{title}</span>
     {#if item.badge === "downloads" && badgeCount > 0}
       <span class="mac-nav-badge live">{badgeLabel}</span>

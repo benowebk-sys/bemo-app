@@ -2,20 +2,7 @@ import { describe, it, expect } from "vitest";
 import fs from "fs";
 import path from "path";
 
-const LOCALES = [
-  "en",
-  "ru",
-  "el",
-  "pt",
-  "zh",
-  "zh-TW",
-  "ja",
-  "it",
-  "fr",
-  "es",
-  "fa",
-  "lo",
-];
+const LOCALES = ["en", "ar"];
 
 const REQUIRED_NAV_KEYS = [
   "manage_accounts",
@@ -42,7 +29,7 @@ const REQUIRED_NAV_KEYS = [
 describe("Telegram Ticket 04 i18n Navigation Parity", () => {
   const i18nDir = path.resolve(__dirname, "i18n");
 
-  it("all 12 locales contain telegram.nav with all required keys", () => {
+  it("all locales contain telegram.nav with all required keys", () => {
     for (const locale of LOCALES) {
       const filePath = path.join(i18nDir, `${locale}.json`);
       expect(fs.existsSync(filePath), `Locale file ${locale}.json must exist`).toBe(true);

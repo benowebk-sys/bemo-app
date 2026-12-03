@@ -1,4 +1,4 @@
-import { loadTranslations, defaultLocale, detectSystemLocale } from "$lib/i18n";
+import { loadTranslations, defaultLocale, detectSystemLocale, resolveSupportedLocale } from "$lib/i18n";
 import { syncTrayLabels } from "$lib/tray-labels";
 import { loadSettings } from "$lib/stores/settings-store.svelte";
 
@@ -8,7 +8,8 @@ export const load = async ({ url }) => {
   let lang = detectSystemLocale();
   try {
     const settings = await loadSettings();
-    lang = settings.appearance?.language || lang;
+    // Only English and Arabic are shipped; any other stored value falls back to English.
+    lang = resolveSupportedLocale(settings.appearance?.language) ?? defaultLocale;
   } catch {
     // First run or settings unavailable — keep detected system locale
   }

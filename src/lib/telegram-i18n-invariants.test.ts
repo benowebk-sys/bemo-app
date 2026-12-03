@@ -2,21 +2,7 @@ import { describe, it, expect } from "vitest";
 import fs from "fs";
 import path from "path";
 
-const LOCALES = [
-  "en",
-  "ru",
-  "el",
-  "pt",
-  "zh",
-  "zh-TW",
-  "ja",
-  "it",
-  "fr",
-  "es",
-  "fa",
-  "lo",
-  "ar",
-];
+const LOCALES = ["en", "ar"];
 
 const BANNED_HARDCODED_PORTUGUESE_STRINGS = [
   "Gerenciar contas",
@@ -55,7 +41,7 @@ describe("Telegram i18n Invariants & Safety Net", () => {
   const i18nDir = path.resolve(__dirname, "i18n");
   const enData = JSON.parse(fs.readFileSync(path.join(i18nDir, "en.json"), "utf8"));
 
-  it("enforces 100% key parity across all 12 locale files with en.json", () => {
+  it("enforces 100% key parity across all locale files with en.json", () => {
     function collectKeys(obj: any, prefix = "", targetSet: Set<string>): void {
       for (const k of Object.keys(obj)) {
         const full = prefix ? `${prefix}.${k}` : k;
@@ -155,23 +141,23 @@ describe("Telegram i18n Invariants & Safety Net", () => {
     }
   });
 
-  it("verifies Persian (fa) RTL text direction and authentic script presence", () => {
-    const faPath = path.join(i18nDir, "fa.json");
-    const faData = JSON.parse(fs.readFileSync(faPath, "utf8"));
+  it("verifies Arabic (ar) RTL text direction and authentic script presence", () => {
+    const arPath = path.join(i18nDir, "ar.json");
+    const arData = JSON.parse(fs.readFileSync(arPath, "utf8"));
 
-    const sampleFaStrings = [
-      faData.telegram.login,
-      faData.telegram.logout,
-      faData.telegram.chats_title,
-      faData.telegram.send_code,
-      faData.study.library.telegram.chats_title,
-      faData.study.library.telegram.filter_photo,
-      faData.study.library.telegram.filter_video,
+    const sampleArStrings = [
+      arData.telegram.login,
+      arData.telegram.logout,
+      arData.telegram.chats_title,
+      arData.telegram.send_code,
+      arData.study.library.telegram.chats_title,
+      arData.study.library.telegram.filter_photo,
+      arData.study.library.telegram.filter_video,
     ];
 
-    for (const str of sampleFaStrings) {
+    for (const str of sampleArStrings) {
       expect(typeof str).toBe("string");
-      expect(/[\u0600-\u06FF]/.test(str), `String "${str}" must contain Persian/Arabic RTL characters`).toBe(true);
+      expect(/[\u0600-\u06FF]/.test(str), `String "${str}" must contain Arabic script characters`).toBe(true);
     }
   });
 });

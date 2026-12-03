@@ -1,44 +1,43 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { resolveSupportedLocale, detectSystemLocale, defaultLocale } from "./i18n";
+import { describe, it, expect, afterEach } from "vitest";
+import { resolveSupportedLocale, detectSystemLocale, defaultLocale, SUPPORTED_LOCALES, isRtlLocale } from "./i18n";
+
+describe("supported locales", () => {
+  it("ships only English and Arabic", () => {
+    expect([...SUPPORTED_LOCALES]).toEqual(["en", "ar"]);
+    expect(defaultLocale).toBe("en");
+  });
+
+  it("marks only Arabic as right-to-left", () => {
+    expect(isRtlLocale("ar")).toBe(true);
+    expect(isRtlLocale("en")).toBe(false);
+    expect(isRtlLocale("fa")).toBe(false);
+  });
+});
 
 describe("resolveSupportedLocale", () => {
-  it("resolves Simplified Chinese locales to zh", () => {
-    expect(resolveSupportedLocale("zh-CN")).toBe("zh");
-    expect(resolveSupportedLocale("zh-Hans")).toBe("zh");
-    expect(resolveSupportedLocale("zh-SG")).toBe("zh");
-    expect(resolveSupportedLocale("zh")).toBe("zh");
-  });
-
-  it("resolves Traditional Chinese locales to zh-TW", () => {
-    expect(resolveSupportedLocale("zh-TW")).toBe("zh-TW");
-    expect(resolveSupportedLocale("zh-HK")).toBe("zh-TW");
-    expect(resolveSupportedLocale("zh-MO")).toBe("zh-TW");
-    expect(resolveSupportedLocale("zh-Hant")).toBe("zh-TW");
-  });
-
-  it("resolves other supported languages from regional tags", () => {
-    expect(resolveSupportedLocale("pt-BR")).toBe("pt");
-    expect(resolveSupportedLocale("pt-PT")).toBe("pt");
-    expect(resolveSupportedLocale("ru-RU")).toBe("ru");
-    expect(resolveSupportedLocale("ja-JP")).toBe("ja");
-    expect(resolveSupportedLocale("es-ES")).toBe("es");
-    expect(resolveSupportedLocale("fr-FR")).toBe("fr");
-    expect(resolveSupportedLocale("it-IT")).toBe("it");
-    expect(resolveSupportedLocale("el-GR")).toBe("el");
-    expect(resolveSupportedLocale("fa-IR")).toBe("fa");
-    expect(resolveSupportedLocale("lo-LA")).toBe("lo");
-    expect(resolveSupportedLocale("ar-EG")).toBe("ar");
-    expect(resolveSupportedLocale("ar-SA")).toBe("ar");
+  it("resolves English regional tags to en", () => {
+    expect(resolveSupportedLocale("en")).toBe("en");
     expect(resolveSupportedLocale("en-US")).toBe("en");
     expect(resolveSupportedLocale("en-GB")).toBe("en");
   });
 
-  it("returns null for unsupported or empty locales", () => {
+  it("resolves Arabic regional tags to ar", () => {
+    expect(resolveSupportedLocale("ar")).toBe("ar");
+    expect(resolveSupportedLocale("ar-EG")).toBe("ar");
+    expect(resolveSupportedLocale("ar-SA")).toBe("ar");
+  });
+
+  it("returns null for every other language, including ones that used to ship", () => {
     expect(resolveSupportedLocale(null)).toBeNull();
     expect(resolveSupportedLocale(undefined)).toBeNull();
     expect(resolveSupportedLocale("")).toBeNull();
     expect(resolveSupportedLocale("de-DE")).toBeNull();
     expect(resolveSupportedLocale("ko-KR")).toBeNull();
+    expect(resolveSupportedLocale("zh-CN")).toBeNull();
+    expect(resolveSupportedLocale("zh-TW")).toBeNull();
+    expect(resolveSupportedLocale("pt-BR")).toBeNull();
+    expect(resolveSupportedLocale("ru-RU")).toBeNull();
+    expect(resolveSupportedLocale("fa-IR")).toBeNull();
   });
 });
 
@@ -53,37 +52,7 @@ describe("detectSystemLocale", () => {
     });
   });
 
-  it("detects Chinese from navigator.languages", () => {
-    Object.defineProperty(globalThis, "navigator", {
-      value: { languages: ["zh-CN", "en-US"], language: "zh-CN" },
-      configurable: true,
-      writable: true,
-    });
-    expect(detectSystemLocale()).toBe("zh");
-  });
-
-  it("falls back to defaultLocale when system language is unsupported", () => {
-    Object.defineProperty(globalThis, "navigator", {
-      value: { languages: ["de-DE", "ko-KR"], language: "de-DE" },
-      configurable: true,
-      writable: true,
-    });
-    expect(detectSystemLocale()).toBe(defaultLocale);
-  });
-});
-
-describe("Arabic system locale", () => {
-  const originalNavigator = globalThis.navigator;
-
-  afterEach(() => {
-    Object.defineProperty(globalThis, "navigator", {
-      value: originalNavigator,
-      configurable: true,
-      writable: true,
-    });
-  });
-
-  it("defaults to Arabic when the system language is Arabic", () => {
+  it("detects Arabic from navigator.languages", () => {
     Object.defineProperty(globalThis, "navigator", {
       value: { languages: ["ar-EG", "en-US"], language: "ar-EG" },
       configurable: true,
@@ -92,7 +61,25 @@ describe("Arabic system locale", () => {
     expect(detectSystemLocale()).toBe("ar");
   });
 
-  it("keeps English when the system language is not Arabic", () => {
+  it("falls back to English when the system language is unsupported", () => {
+    Object.defineProperty(globalThis, "navigator", {
+      value: { languages: ["de-DE", "ko-KR"], language: "de-DE" },
+      configurable: true,
+      writable: true,
+    });
+    expect(detectSystemLocale()).toBe(defaultLocale);
+  });
+
+  it("falls back to English for Chinese, which is no longer shipped", () => {
+    Object.defineProperty(globalThis, "navigator", {
+      value: { languages: ["zh-CN", "en-US"], language: "zh-CN" },
+      configurable: true,
+      writable: true,
+    });
+    expect(detectSystemLocale()).toBe("en");
+  });
+
+  it("keeps English when the system language is English", () => {
     Object.defineProperty(globalThis, "navigator", {
       value: { languages: ["en-US"], language: "en-US" },
       configurable: true,
