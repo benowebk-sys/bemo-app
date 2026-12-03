@@ -114,7 +114,7 @@
     <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
     <div class="mac-command-palette" role="dialog" tabindex="-1" aria-label={$t("command_palette.open")} onclick={(e) => e.stopPropagation()}>
       <div class="mac-command-input-row">
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true">
           <path d="M8.5 2.5a6 6 0 1 0 3.67 10.74l3.8 3.79a1 1 0 0 0 1.41-1.41l-3.79-3.8A6 6 0 0 0 8.5 2.5zM4.5 8.5a4 4 0 1 1 8 0 4 4 0 0 1-8 0z" />
         </svg>
         <input
@@ -152,7 +152,7 @@
                 onmouseenter={() => setCommandPaletteSelectedIndex(i)}
               >
                 <span class="mac-command-item-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={glyphFor(item.id)} /></svg>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={glyphFor(item.id)} /></svg>
                 </span>
                 <span class="mac-command-item-label">{item.label}</span>
               </button>
@@ -171,7 +171,7 @@
               onmouseenter={() => setCommandPaletteSelectedIndex(i)}
             >
               <span class="mac-command-item-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={glyphFor(item.id)} /></svg>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={glyphFor(item.id)} /></svg>
               </span>
               <span class="mac-command-item-label">{item.label}</span>
               <span class="mac-command-item-group">{item.group}</span>

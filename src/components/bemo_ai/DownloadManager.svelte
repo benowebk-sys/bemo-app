@@ -390,7 +390,7 @@
         title="Clear URL"
         aria-label="Clear URL"
       >
-        <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
+        <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor">
           <path d="M8 1.4a6.6 6.6 0 1 0 0 13.2A6.6 6.6 0 0 0 8 1.4zm2.35 3.5a.75.75 0 0 1 1.06 1.06L9.06 8l2.35 2.35a.75.75 0 1 1-1.06 1.06L8 9.06 5.65 11.4a.75.75 0 1 1-1.06-1.06L6.94 8 4.6 5.65A.75.75 0 0 1 5.65 4.6L8 6.94l2.35-2.04z" />
         </svg>
       </button>
@@ -404,7 +404,7 @@
           title={cancelling ? "Stopping..." : "Stop download"}
           aria-label="Stop download"
         >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
             <rect x="6" y="6" width="12" height="12" rx="1" />
           </svg>
         </button>
@@ -417,7 +417,7 @@
           disabled={missingOutputDir || needsCookiesWarning || platformMismatch}
           aria-label="Start download"
         >
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 5v14M6 13l6 6 6-6" />
           </svg>
         </button>
@@ -506,7 +506,7 @@
             onclick={toggleSaveProfile}
             title={isSaved ? 'Remove from Saved' : 'Save Profile'}
           >
-            <svg viewBox="0 0 24 24" width="13" height="13" fill={isSaved ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill={isSaved ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2">
               <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
             </svg>
             <span>{isSaved ? 'Saved' : 'Save'}</span>
@@ -618,7 +618,7 @@
                     handleDeleteSavedProfile(profile);
                   }}
                 >
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="3 6 5 6 21 6" />
                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                   </svg>

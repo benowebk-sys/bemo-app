@@ -183,7 +183,7 @@
           <p class="subtitle">{$t("telegram.accounts.subtitle")}</p>
         </div>
         <button type="button" class="icon-btn" onclick={close} aria-label={$t("common.close")}>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 6L6 18" />
             <path d="M6 6l12 12" />
           </svg>
@@ -223,7 +223,7 @@
               onclick={openSaveDialog}
               disabled={!sessionPhone && !me}
             >
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
                 <path d="M17 21v-8H7v8M7 3v5h8" />
               </svg>
@@ -280,7 +280,7 @@
                           {$t("telegram.accounts.activate")}
                         </button>
                         <button type="button" class="danger-btn small" onclick={() => (confirmDeleteId = p.id)} aria-label={$t("telegram.accounts.remove")}>
-                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="3 6 5 6 21 6" />
                             <path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6" />
                           </svg>

@@ -49,7 +49,7 @@
     {#if onlyOs}
       <span class="os-badge" title={$t(OS_LABEL[onlyOs])}>
         {#if onlyOs === "windows"}
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
             <path d="M3 5.6 10.6 4.5v7.1H3zM11.6 4.4 21 3v8.6h-9.4zM3 12.4h7.6v7.1L3 18.4zM11.6 12.4H21V21l-9.4-1.3z" />
           </svg>
         {:else}
@@ -179,9 +179,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
     background: var(--surface-hi);
     color: var(--text);
     box-shadow:
@@ -191,8 +191,8 @@
 
   .os-badge-glyph {
     display: block;
-    width: 14px;
-    height: 14px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
     background: currentColor;
     -webkit-mask: var(--glyph) center / contain no-repeat;
     mask: var(--glyph) center / contain no-repeat;

@@ -166,7 +166,7 @@
       <h3 id="p2p-dialog-title">{$t("p2p.send_title")}</h3>
       {#if sendState.kind !== "sending"}
         <button class="close-btn" onclick={handleClose} aria-label={$t("common.close")}>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
         </button>
@@ -221,12 +221,12 @@
           <div class="send-actions">
             <button class="button pause-btn" onclick={togglePause}>
               {#if sendState.paused}
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none">
                   <polygon points="6,4 20,12 6,20" />
                 </svg>
                 {$t("p2p.resume")}
               {:else}
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none">
                   <rect x="5" y="4" width="4" height="16" rx="1" />
                   <rect x="15" y="4" width="4" height="16" rx="1" />
                 </svg>

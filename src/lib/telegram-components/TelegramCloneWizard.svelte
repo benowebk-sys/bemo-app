@@ -231,7 +231,7 @@
           <p class="subtitle">{$t("telegram.cloner.subtitle")}</p>
         </div>
         <button type="button" class="icon-btn" onclick={close} aria-label={$t("common.close")}>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 6L6 18" />
             <path d="M6 6l12 12" />
           </svg>
@@ -370,7 +370,7 @@
                     <div class="session-header">
                       <div class="session-titles">
                         <span class="session-source">{s.source_title}</span>
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rtl-mirror session-arrow">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rtl-mirror session-arrow">
                           <path d="M5 12h14M13 6l6 6-6 6" />
                         </svg>
                         <span class="session-dest">{s.dest_title}</span>

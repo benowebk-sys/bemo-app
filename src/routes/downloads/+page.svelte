@@ -725,9 +725,9 @@
                       onerror={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                     />
                   {/if}
-                  <PlatformIcon platform={entry.platform} size={16} />
+                  <PlatformIcon platform={entry.platform} size={20} />
                   {#if entry.kind}
-                    <QueueKindBadge kind={entry.kind} size={14} />
+                    <QueueKindBadge kind={entry.kind} size={18} />
                   {/if}
                   <span class="history-title">{entry.title || entry.url}</span>
                   <span class="history-time">{fmtHistoryTime(entry.completed_at)}</span>
@@ -749,7 +749,7 @@
                       aria-label={$t('downloads.open_folder')}
                       title={$t('downloads.open_folder')}
                     >
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
                       </svg>
                     </button>
@@ -761,7 +761,7 @@
                       aria-label={$t('reencode.action_label')}
                       title={$t('reencode.action_label')}
                     >
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="4 14 10 14 10 20" />
                         <polyline points="20 10 14 10 14 4" />
                         <line x1="14" y1="10" x2="21" y2="3" />
@@ -775,7 +775,7 @@
                     aria-label={$t('downloads.history_redownload')}
                     title={$t('downloads.history_redownload')}
                   >
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="23 4 23 10 17 10" />
                       <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10" />
                     </svg>
@@ -803,14 +803,14 @@
     {/if}
     <div class="empty-links">
       <button class="history-link" onclick={toggleHistoryView}>
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9" />
           <polyline points="12 7 12 12 15 14" />
         </svg>
         {$t('downloads.history_view_link')}
       </button>
       <button class="history-link" onclick={toggleToolsView}>
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-2.4z" />
         </svg>
         {$t('tools.tab')}
@@ -857,7 +857,7 @@
                   aria-label={$t('downloads.pause')}
                   title={$t('downloads.pause')}
                 >
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="6" y="4" width="4" height="16" />
                     <rect x="14" y="4" width="4" height="16" />
                   </svg>
@@ -869,7 +869,7 @@
                 aria-label={$t('downloads.cancel')}
                 title={$t('downloads.cancel')}
               >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M18 6L6 18M6 6l12 12" />
                 </svg>
               </button>
@@ -881,7 +881,7 @@
                   aria-label={$t('downloads.open_folder')}
                   title={$t('downloads.open_folder')}
                 >
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
                   </svg>
                 </button>
@@ -892,7 +892,7 @@
                 aria-label={$t('downloads.stop')}
                 title={$t('downloads.stop')}
               >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
                   <rect x="6" y="6" width="12" height="12" />
                 </svg>
               </button>
@@ -902,7 +902,7 @@
                 onclick={() => resumeDownload(item.id)}
                 aria-label={$t('downloads.resume')}
               >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <polygon points="5 3 19 12 5 21 5 3" />
                 </svg>
               </button>
@@ -911,7 +911,7 @@
                 onclick={() => cancelGenericDownload(item.id)}
                 aria-label={$t('downloads.cancel')}
               >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M18 6L6 18M6 6l12 12" />
                 </svg>
               </button>
@@ -921,7 +921,7 @@
                 onclick={() => retryDownload(item.id)}
                 aria-label={$t('downloads.retry')}
               >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="23 4 23 10 17 10" />
                   <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10" />
                 </svg>
@@ -934,11 +934,11 @@
                 title={pendingRemove === item.id ? $t('downloads.confirm_remove') : undefined}
               >
                 {#if pendingRemove === item.id}
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M5 12l5 5L20 7" />
                   </svg>
                 {:else}
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M18 6L6 18M6 6l12 12" />
                   </svg>
                 {/if}
@@ -951,7 +951,7 @@
                 aria-label={$t('downloads.open_folder')}
                 title={$t('downloads.open_folder')}
               >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
                 </svg>
               </button>
@@ -962,7 +962,7 @@
                   aria-label={$t('reencode.action_label')}
                   title={$t('reencode.action_label')}
                 >
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="4 14 10 14 10 20" />
                     <polyline points="20 10 14 10 14 4" />
                     <line x1="14" y1="10" x2="21" y2="3" />
@@ -978,11 +978,11 @@
                 title={pendingRemove === item.id ? $t('downloads.confirm_remove') : undefined}
               >
                 {#if pendingRemove === item.id}
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M5 12l5 5L20 7" />
                   </svg>
                 {:else}
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M18 6L6 18M6 6l12 12" />
                   </svg>
                 {/if}
@@ -995,7 +995,7 @@
                   aria-label={$t('downloads.open_folder')}
                   title={$t('downloads.open_folder')}
                 >
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
                   </svg>
                 </button>
@@ -1007,7 +1007,7 @@
                   aria-label={$t('downloads.vop.action_label')}
                   title={$t('downloads.vop.action_label')}
                 >
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 2 2 7l10 5 10-5-10-5Z" />
                     <path d="m2 17 10 5 10-5M2 12l10 5 10-5" />
                   </svg>
@@ -1020,7 +1020,7 @@
                   aria-label={$t('downloads.delete_file')}
                   title={$t('downloads.delete_file')}
                 >
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="3 6 5 6 21 6" />
                     <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                     <line x1="10" y1="11" x2="10" y2="17" />
@@ -1036,11 +1036,11 @@
                 title={pendingRemove === item.id ? $t('downloads.confirm_remove') : undefined}
               >
                 {#if pendingRemove === item.id}
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M5 12l5 5L20 7" />
                   </svg>
                 {:else}
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M18 6L6 18M6 6l12 12" />
                   </svg>
                 {/if}
@@ -1051,7 +1051,7 @@
                 onclick={() => cancelGenericDownload(item.id)}
                 aria-label={$t('downloads.cancel')}
               >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M18 6L6 18M6 6l12 12" />
                 </svg>
               </button>
@@ -1063,13 +1063,13 @@
         </div>
 
         <div class="item-meta">
-          <PlatformIcon platform={item.platform} size={14} />
+          <PlatformIcon platform={item.platform} size={20} />
           <span class="meta-text">{platformLabel(item.platform)}</span>
           {#if item.author}
             <span class="meta-sep" aria-hidden="true">·</span>
             <span class="meta-text meta-author" title={item.author}>{item.author}</span>
           {/if}
-          <QueueKindBadge kind={item.queueKind} size={13} />
+          <QueueKindBadge kind={item.queueKind} size={18} />
           {#if formatChip(item)}
             <span class="format-chip" title={$t('downloads.quality_hint')}>{formatChip(item)}</span>
           {:else if qualityChip(item)}
@@ -1186,7 +1186,7 @@
             onclick={() => cancelDownload(item.id)}
             aria-label={$t('downloads.cancel')}
           >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M18 6L6 18M6 6l12 12" />
             </svg>
           </button>

@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { QueueKind } from "$lib/stores/download-store.svelte";
 
-  let { kind = "generic", size = 14, showLabel = false }: {
+  let { kind = "generic", size = 18, showLabel = false }: {
     kind?: QueueKind | undefined;
     size?: number;
     showLabel?: boolean;

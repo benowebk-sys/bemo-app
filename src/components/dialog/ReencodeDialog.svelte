@@ -79,7 +79,7 @@
   <div class="reencode-header">
     <h2 id="reencode-dialog-title">{$t("reencode.title")}</h2>
     <button class="dialog-close" onclick={close} aria-label={$t("common.close")} disabled={busy}>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 6L6 18M6 6l12 12" />
       </svg>
     </button>

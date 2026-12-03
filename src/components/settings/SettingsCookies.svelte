@@ -505,14 +505,14 @@
     <p class="section-intro">{$t("settings.cookies.intro")}</p>
     <div class="head-actions">
       <button type="button" class="ghost-btn" onclick={showExtensionHint}>
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="4" y="4" width="16" height="16" rx="3"/>
           <path d="M8 8h8M8 12h6M8 16h4"/>
         </svg>
         {$t("settings.cookies.capture_via_extension")}
       </button>
       <button type="button" class="ghost-btn subtle" onclick={openCookiesDir} disabled={!cookiesDir}>
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
         </svg>
         {$t("settings.cookies.open_folder")}

@@ -582,8 +582,8 @@
                       <img
                         src={SETTINGS_CATEGORY_ICONS[cat]}
                         alt=""
-                        width="24"
-                        height="24"
+                        width="28"
+                        height="28"
                         class="settings-cat-icon-img"
                         draggable="false"
                       />

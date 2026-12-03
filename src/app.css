@@ -67,6 +67,13 @@
   --control-h-lg: 36px;
   --row-compact: 28px;
   --row-base: 40px;
+
+  /* Icon scale. Use these tokens for icon boxes instead of bare pixel numbers. */
+  --icon-xs: 16px;   /* inline meta, chevrons in dense rows */
+  --icon-sm: 18px;   /* inline button, menu, chip and notice icons */
+  --icon-md: 20px;   /* toolbar icons and platform chips */
+  --icon-row: 24px;  /* list and settings row icons */
+  --icon-row-lg: 28px; /* settings category icons, large list rows */
   --hairline: 1px;
 
   --duration-fast: 120ms;

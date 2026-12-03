@@ -71,7 +71,7 @@
       <p class="card-hint">{$t("hotmart.external_platform_hint")}</p>
       {#if externalUrl}
         <button class="button elevated card-download" onclick={() => openExternal(externalUrl)}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
             <polyline points="15 3 21 3 21 9" />
             <line x1="10" y1="14" x2="21" y2="3" />
@@ -81,8 +81,8 @@
       {:else}
         <button class="button elevated card-download" disabled>
           <svg
-            width="16"
-            height="16"
+            width="18"
+            height="18"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -97,7 +97,7 @@
       {/if}
     {:else if downloadStatus === "downloading"}
       <button class="button elevated card-download status-downloading" onclick={handleClick}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="6" y="6" width="12" height="12" rx="2" />
         </svg>
         {$t("hotmart.cancel_download")}
@@ -111,8 +111,8 @@
     {:else if downloadStatus === "complete"}
       <button class="button elevated card-download status-complete" disabled>
         <svg
-          width="16"
-          height="16"
+          width="18"
+          height="18"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -127,8 +127,8 @@
     {:else if downloadStatus === "error"}
       <button class="button elevated card-download status-error" onclick={handleClick}>
         <svg
-          width="16"
-          height="16"
+          width="18"
+          height="18"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -145,8 +145,8 @@
     {:else}
       <button class="button elevated card-download" onclick={handleClick}>
         <svg
-          width="16"
-          height="16"
+          width="18"
+          height="18"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"

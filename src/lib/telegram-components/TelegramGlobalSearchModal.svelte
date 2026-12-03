@@ -89,7 +89,7 @@
   >
     <div class="modal" role="dialog" aria-modal="true" aria-label={$t("telegram.global_search.aria_label")}>
       <header class="modal-header">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon">
           <circle cx="11" cy="11" r="8" />
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
         </svg>
@@ -127,7 +127,7 @@
                       {fmtSize(hit.file_size)}
                     </span>
                   </div>
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" class="rtl-mirror hit-arrow">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" class="rtl-mirror hit-arrow">
                     <path d="M9 6l6 6-6 6" />
                   </svg>
                 </button>

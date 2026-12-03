@@ -35,7 +35,7 @@
       aria-label={$t("common.hint")}
       aria-expanded={expanded}
     >
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10" />
         <path d="M12 16v-4m0-4h.01" />
       </svg>
@@ -44,7 +44,7 @@
       <span class="hint-popover">
         <span class="hint-text">{text}</span>
         <button class="hint-dismiss" onclick={dismiss} aria-label={$t("common.close")}>
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
         </button>

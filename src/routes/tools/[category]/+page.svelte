@@ -17,7 +17,7 @@
 
 <section class="tools-category">
   <a class="tools-back" href="/tools">
-    <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M10 3 5 8l5 5" />
     </svg>
     {$t("tools.hub.title")}

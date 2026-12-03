@@ -40,7 +40,7 @@
       aria-haspopup="listbox"
       aria-expanded={open}
     >
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="10" />
         <circle cx="9" cy="10" r="1.5" />
         <circle cx="15" cy="10" r="1.5" />
@@ -48,7 +48,7 @@
       </svg>
       <span class="cookie-picker-label">{$t('librebox.cookie_account')}:</span>
       <span class="cookie-picker-value">{selectedLabel}</span>
-      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="6 9 12 15 18 9" />
       </svg>
     </button>

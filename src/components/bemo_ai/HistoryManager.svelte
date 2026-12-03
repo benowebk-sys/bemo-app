@@ -137,8 +137,8 @@
     >
       <svg
         viewBox="0 0 16 16"
-        width="13"
-        height="13"
+        width="16"
+        height="16"
         fill="none"
         stroke="currentColor"
         stroke-width="1.5"
@@ -222,11 +222,11 @@
                 }}
               />
             {:else if record.file_path.endsWith('.mp4') || record.file_path.endsWith('.mov')}
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
             {:else}
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
                 <circle cx="8.5" cy="8.5" r="1.5" />
                 <polyline points="21 15 16 10 5 21" />
@@ -277,7 +277,7 @@
                 handleDelete(record);
               }}
             >
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="3 6 5 6 21 6" />
                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
               </svg>

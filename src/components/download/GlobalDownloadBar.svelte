@@ -123,7 +123,7 @@
 
     <div class="dock-left">
       <span class="dock-badge" aria-hidden="true">
-        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M8 2.5v7.5M4.75 7.25 8 10.5l3.25-3.25M3 13h10" />
         </svg>
       </span>
@@ -152,7 +152,7 @@
           class="dock-sparkline"
           viewBox="0 0 64 18"
           width="64"
-          height="18"
+          height="20"
           aria-hidden="true"
         >
           <path class="dock-sparkline-area" d={sparklinePaths.area} />
