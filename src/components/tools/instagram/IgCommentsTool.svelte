@@ -156,10 +156,10 @@
   .tool { display: flex; flex-direction: column; gap: var(--space-5); }
   .head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
   .head .input { max-width: 200px; }
-  .post img { width: 48px; height: 48px; border-radius: var(--radius-sm, 6px); object-fit: cover; margin-right: var(--space-2); }
+  .post img { width: 48px; height: 48px; border-radius: var(--radius-sm, 6px); object-fit: cover; margin-inline-end: var(--space-2); }
   .muted { color: var(--text-muted); font-weight: 400; }
   .text { white-space: pre-wrap; }
-  .win { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 700; margin-right: var(--space-2); flex: none; }
+  .win { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 700; margin-inline-end: var(--space-2); flex: none; }
   .chk { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); }
   .input-number { width: 72px; }
   .mono { font-family: var(--font-mono); font-size: var(--text-xs); }

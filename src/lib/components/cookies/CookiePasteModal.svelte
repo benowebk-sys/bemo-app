@@ -103,7 +103,7 @@
   .subtitle { margin: 4px 0 0; font-size: 12px; color: var(--tertiary); line-height: 1.5; }
   .close {
     position: absolute;
-    top: 14px; right: 14px;
+    top: 14px; inset-inline-end: 14px;
     width: 28px; height: 28px;
     padding: 0;
     background: transparent;

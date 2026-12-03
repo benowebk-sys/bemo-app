@@ -51,7 +51,7 @@
     return item.label || (item.labelKey ? $t(item.labelKey) : "");
   }
 
-  let tip = $state<{ text: string; top: number; left: number } | null>(null);
+  let tip = $state<{ text: string; top: number; edge: number } | null>(null);
   let tipTimer: ReturnType<typeof setTimeout> | undefined;
   let warmTimer: ReturnType<typeof setTimeout> | undefined;
   let warm = false;
@@ -61,7 +61,9 @@
     const el = event.currentTarget as HTMLElement;
     const place = () => {
       const r = el.getBoundingClientRect();
-      tip = { text, top: r.top + r.height / 2, left: r.right + 8 };
+      // Offset from the inline-start edge so the tip sits outside the rail in both LTR and RTL.
+      const rtl = document.documentElement.dir === "rtl";
+      tip = { text, top: r.top + r.height / 2, edge: rtl ? window.innerWidth - r.left + 8 : r.right + 8 };
       warm = true;
     };
     clearTimeout(tipTimer);
@@ -186,7 +188,7 @@
 </aside>
 
 {#if tip}
-  <div class="mac-rail-tip" role="tooltip" style:top="{tip.top}px" style:left="{tip.left}px">{tip.text}</div>
+  <div class="mac-rail-tip" role="tooltip" style:top="{tip.top}px" style:inset-inline-start="{tip.edge}px">{tip.text}</div>
 {/if}
 
 <style>

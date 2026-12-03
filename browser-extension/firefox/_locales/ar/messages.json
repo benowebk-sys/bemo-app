@@ -1,0 +1,290 @@
+{
+  "action_title_supported": {
+    "message": "أرسل صفحة الوسائط هذه إلى Bemo Downloader"
+  },
+  "action_title_unsupported": {
+    "message": "لم يتم العثور على وسائط مدعومة في هذه الصفحة"
+  },
+  "error_page_document_title": {
+    "message": "إضافة Bemo Downloader"
+  },
+  "error_page_eyebrow": {
+    "message": "إضافة Bemo Downloader"
+  },
+  "error_page_install_cta": {
+    "message": "تثبيت Bemo Downloader"
+  },
+  "error_page_open_extensions": {
+    "message": "فتح إعدادات الإضافات"
+  },
+  "error_host_missing_title": {
+    "message": "افتح Bemo Downloader مرة واحدة لإكمال الإعداد"
+  },
+  "error_host_missing_body": {
+    "message": "لم يتمكن المتصفح من العثور على رابط Bemo Downloader على هذا الكمبيوتر بعد."
+  },
+  "error_host_missing_detail": {
+    "message": "ثبّت Bemo Downloader إن لزم الأمر، ثم شغّل التطبيق المكتبي مرة واحدة وانقر على الإضافة مرة أخرى."
+  },
+  "error_invalid_url_title": {
+    "message": "لا يمكن إرسال عنوان هذه الصفحة إلى Bemo Downloader"
+  },
+  "error_invalid_url_body": {
+    "message": "الصفحة الحالية ليست صفحة وسائط مدعومة لإضافة Bemo Downloader."
+  },
+  "error_invalid_url_detail": {
+    "message": "جرّب من جديد من فيديو مباشر أو ريل أو منشور أو قائمة تشغيل أو صفحة دورة."
+  },
+  "error_launch_failed_title": {
+    "message": "تعذّر تشغيل Bemo Downloader من المتصفح"
+  },
+  "error_launch_failed_body": {
+    "message": "تواصلت الإضافة مع البرنامج المساعد، لكن التطبيق المكتبي لم يبدأ بشكل صحيح."
+  },
+  "error_launch_failed_detail": {
+    "message": "تأكد من تثبيت Bemo Downloader وأن النظام لا يمنعه، ثم حاول مرة أخرى."
+  },
+  "popup_send_default": {
+    "message": "أرسل إلى Bemo Downloader"
+  },
+  "popup_send_audio": {
+    "message": "أرسل الصوت"
+  },
+  "popup_video_found_one": {
+    "message": "تم العثور على فيديو"
+  },
+  "popup_videos_found": {
+    "message": "تم العثور على $count$ فيديو",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_listening_title": {
+    "message": "جارٍ البحث عن الوسائط…"
+  },
+  "popup_listening_hint": {
+    "message": "ستظهر الفيديوهات والأصوات هنا عند تحميل الصفحات لها."
+  },
+  "popup_paused_title": {
+    "message": "رصد الوسائط متوقف"
+  },
+  "popup_paused_hint": {
+    "message": "فعّل المفتاح أعلاه لرصد الفيديوهات في هذه الصفحة."
+  },
+  "popup_send_all": {
+    "message": "أرسل الكل ($count$ فيديو)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_detected_one": {
+    "message": "تم رصد فيديو واحد"
+  },
+  "popup_detected_many": {
+    "message": "تم رصد $count$ فيديو",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_video_n": {
+    "message": "الفيديو $n$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_kind_audio": {
+    "message": "صوت"
+  },
+  "popup_kind_video": {
+    "message": "فيديو"
+  },
+  "popup_download_aria": {
+    "message": "تنزيل $name$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_sending": {
+    "message": "جارٍ الإرسال…"
+  },
+  "popup_sent": {
+    "message": "تم الإرسال!"
+  },
+  "popup_sending_n": {
+    "message": "جارٍ إرسال $count$ فيديو…",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_sent_n": {
+    "message": "تم إرسال $count$ فيديو!",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_sent_failed": {
+    "message": "تم إرسال $sent$، وفشل $failed$",
+    "placeholders": {
+      "sent": {
+        "content": "$1"
+      },
+      "failed": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_running": {
+    "message": "Bemo Downloader غير مشغّل"
+  },
+  "popup_try_again": {
+    "message": "حاول مرة أخرى"
+  },
+  "popup_get_app": {
+    "message": "احصل على Bemo Downloader"
+  },
+  "popup_lbl_course": {
+    "message": "أرسل الدورة إلى Bemo Downloader"
+  },
+  "popup_lbl_playlist": {
+    "message": "أرسل قائمة التشغيل إلى Bemo Downloader"
+  },
+  "popup_lbl_video": {
+    "message": "أرسل الفيديو إلى Bemo Downloader"
+  },
+  "popup_lbl_reel": {
+    "message": "أرسل الريل إلى Bemo Downloader"
+  },
+  "popup_lbl_post": {
+    "message": "أرسل المنشور إلى Bemo Downloader"
+  },
+  "popup_lbl_short": {
+    "message": "أرسل الفيديو القصير إلى Bemo Downloader"
+  },
+  "popup_lbl_clip": {
+    "message": "أرسل المقطع إلى Bemo Downloader"
+  },
+  "popup_lbl_image": {
+    "message": "أرسل الصورة إلى Bemo Downloader"
+  },
+  "popup_lbl_audio": {
+    "message": "أرسل الصوت إلى Bemo Downloader"
+  },
+  "popup_lbl_profile": {
+    "message": "أرسل الملف الشخصي إلى Bemo Downloader"
+  },
+  "popup_lbl_page": {
+    "message": "أرسل الصفحة إلى Bemo Downloader"
+  },
+  "popup_ck_saving": {
+    "message": "جارٍ حفظ ملفات تعريف الارتباط…"
+  },
+  "popup_ck_saved": {
+    "message": "تم حفظ $count$ ملف تعريف ارتباط",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_ck_btn": {
+    "message": "احفظ ملفات تعريف الارتباط للموقع"
+  },
+  "popup_ck_meta": {
+    "message": "$domain$ • $kind$",
+    "placeholders": {
+      "domain": {
+        "content": "$1"
+      },
+      "kind": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_ck_hint": {
+    "message": "يرسل ملفات تعريف الارتباط لهذا الموقع إلى مدير ملفات تعريف الارتباط في Bemo Downloader."
+  },
+  "popup_ckerr_no_url": {
+    "message": "لا توجد علامة تبويب نشطة"
+  },
+  "popup_ckerr_invalid_url": {
+    "message": "لا يمكن فحص هذه الصفحة"
+  },
+  "popup_ckerr_unsupported": {
+    "message": "الصفحات http/https فقط"
+  },
+  "popup_ckerr_no_api": {
+    "message": "واجهة ملفات تعريف الارتباط محظورة"
+  },
+  "popup_ckerr_no_cookies": {
+    "message": "لا توجد ملفات تعريف ارتباط لهذا الموقع"
+  },
+  "popup_ckerr_missing_token": {
+    "message": "اقرن Bemo Downloader أولًا"
+  },
+  "popup_ckerr_missing_endpoint": {
+    "message": "لم يتم العثور على Bemo Downloader"
+  },
+  "popup_ckerr_fetch_failed": {
+    "message": "Bemo Downloader غير مشغّل"
+  },
+  "popup_ckerr_unauthorized": {
+    "message": "رمز الاقتران غير صحيح"
+  },
+  "popup_ckerr_default": {
+    "message": "تعذّر حفظ ملفات تعريف الارتباط"
+  },
+  "popup_open_app_label": {
+    "message": "افتح التطبيق عند التنزيل"
+  },
+  "popup_sniffer_label": {
+    "message": "رصد الوسائط"
+  },
+  "popup_h264_label": {
+    "message": "فرض H.264 على YouTube (أخف على الأجهزة الضعيفة)"
+  },
+  "popup_kind_av": {
+    "message": "فيديو + صوت"
+  },
+  "popup_pair_files": {
+    "message": "$count$ ملف",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_size_approx": {
+    "message": "حوالي $size$",
+    "placeholders": {
+      "size": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_deep_search_label": {
+    "message": "بحث متعمق (يجد قوائم التشغيل المخفية)"
+  },
+  "popup_deep_search_denied": {
+    "message": "البحث المتعمق يحتاج إذنًا لكل المواقع"
+  },
+  "popup_deep_search_badge": {
+    "message": "موجود في الصفحة"
+  },
+  "popup_manifest_gone": {
+    "message": "تمت العثور على قائمة التشغيل في صفحة أُعيد تحميلها — افتحها مرة أخرى"
+  }
+}

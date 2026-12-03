@@ -54,18 +54,18 @@
   .pin-grid { columns: 4 180px; column-gap: var(--space-3); }
   .pin { break-inside: avoid; margin: 0 0 var(--space-3); border-radius: var(--radius-lg); overflow: hidden; background: var(--surface); box-shadow: inset 0 0 0 var(--hairline) var(--content-border); transition: box-shadow var(--duration-fast) var(--ease-out); }
   .pin.on { box-shadow: 0 0 0 2px var(--accent); }
-  .pin-img { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
+  .pin-img { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; text-align: start; }
   .pin-img img, .pin-blank { display: block; width: 100%; height: auto; min-height: 60px; }
   .pin-blank { aspect-ratio: 3 / 4; }
-  .badges { position: absolute; left: 6px; top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .badges { position: absolute; inset-inline-start: 6px; top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
   .badges .tag { background: rgba(0, 0, 0, 0.55); color: #fff; backdrop-filter: blur(6px); }
   .badges .tag-warning { background: rgba(245, 158, 11, 0.85); color: #1a1a1a; }
   .badges .tag-accent { background: rgba(147, 51, 234, 0.85); color: #fff; }
-  .check { position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); color: var(--accent); font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+  .check { position: absolute; inset-inline-end: 6px; top: 6px; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); color: var(--accent); font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
   .pin.on .check { background: var(--accent); color: #fff; }
   figcaption { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px 8px; }
   .title { font-size: var(--text-sm); line-height: 1.3; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .meta { display: flex; align-items: center; gap: 4px; font-size: var(--text-xs); color: var(--text-dim); min-width: 0; }
   .meta .dim { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lnk { margin-left: auto; padding-inline: 4px; }
+  .lnk { margin-inline-start: auto; padding-inline: 4px; }
 </style>

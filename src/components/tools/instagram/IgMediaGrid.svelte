@@ -170,8 +170,8 @@
   .card.off { opacity: 0.45; }
   .thumb { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; background: var(--surface-2, var(--surface)); cursor: pointer; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .badge { position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 600; color: #fff; background: rgba(0, 0, 0, 0.6); text-transform: uppercase; }
-  .check { position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; background: var(--accent); box-shadow: 0 0 0 2px #fff; }
+  .badge { position: absolute; inset-inline-start: 6px; bottom: 6px; padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 600; color: #fff; background: rgba(0, 0, 0, 0.6); text-transform: uppercase; }
+  .check { position: absolute; inset-inline-end: 6px; top: 6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; background: var(--accent); box-shadow: 0 0 0 2px #fff; }
   .off .check { background: rgba(0, 0, 0, 0.35); }
   .meta { display: flex; flex-direction: column; gap: 4px; padding: var(--space-2) var(--space-3) var(--space-3); font-size: var(--text-xs); }
   .line { display: flex; justify-content: space-between; gap: var(--space-2); }

@@ -91,6 +91,11 @@
   background-size: 13px 13px;
 }
 
+/* Magnifier sits on the inline-start side (left in LTR, right in RTL), matching padding-inline-start. */
+:root[dir="rtl"] .input-search {
+  background-position: right 9px center;
+}
+
 textarea.input {
   height: auto;
   min-height: 72px;

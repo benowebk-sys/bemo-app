@@ -69,6 +69,6 @@
 </div>
 
 <style>
-  .avatar { width: 22px; height: 22px; border-radius: 50%; vertical-align: -5px; margin-right: 4px; }
+  .avatar { width: 22px; height: 22px; border-radius: 50%; vertical-align: -5px; margin-inline-end: 4px; }
   .dim { color: var(--text-muted); font-weight: 400; }
 </style>

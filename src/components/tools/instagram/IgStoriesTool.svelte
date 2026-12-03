@@ -192,5 +192,5 @@
   .hl img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--content-border); }
   .hl.active img { box-shadow: 0 0 0 3px var(--accent); }
   .hl span { max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mini { width: 40px; height: 40px; border-radius: var(--radius-sm, 6px); object-fit: cover; margin-right: var(--space-2); }
+  .mini { width: 40px; height: 40px; border-radius: var(--radius-sm, 6px); object-fit: cover; margin-inline-end: var(--space-2); }
 </style>

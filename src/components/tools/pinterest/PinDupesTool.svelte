@@ -121,7 +121,7 @@
   .dupe.on { box-shadow: 0 0 0 2px var(--accent); }
   .dupe-img { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
   .dupe-img img { display: block; width: 100%; height: 132px; object-fit: cover; }
-  .check { position: absolute; right: 5px; top: 5px; width: 20px; height: 20px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); color: var(--accent); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .check { position: absolute; inset-inline-end: 5px; top: 5px; width: 20px; height: 20px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); color: var(--accent); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
   .dupe.on .check { background: var(--accent); color: #fff; }
   .dupe-meta { display: flex; align-items: center; gap: 4px; padding: 3px 6px; font-size: var(--text-xs); color: var(--text-dim); }
   .dupe-meta span:first-child { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -43,7 +43,7 @@
 .settings-search {
   width: 100%;
   height: var(--control-h);
-  padding: 0 var(--space-2) 0 28px;
+  padding-inline: 28px var(--space-2);
   background: var(--control-bg);
   color: var(--text);
   border: none;
@@ -56,6 +56,10 @@
   background-repeat: no-repeat;
   background-position: 9px center;
   background-size: 13px 13px;
+}
+
+:root[dir="rtl"] .settings-search {
+  background-position: right 9px center;
 }
 
 .settings-search::-webkit-search-cancel-button {

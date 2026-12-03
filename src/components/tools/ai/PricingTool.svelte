@@ -121,8 +121,8 @@
   .mono { font-family: var(--font-mono); font-size: var(--text-xs); }
   .table-wrap { overflow-x: auto; border-radius: var(--radius-lg); background: var(--surface); box-shadow: inset 0 0 0 var(--hairline) var(--content-border); }
   .table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
-  .table th, .table td { padding: 6px 10px; text-align: left; border-bottom: var(--hairline) solid var(--content-border); white-space: nowrap; }
+  .table th, .table td { padding: 6px 10px; text-align: start; border-bottom: var(--hairline) solid var(--content-border); white-space: nowrap; }
   .table th { color: var(--text-dim); font-weight: 500; font-size: var(--text-xs); }
-  .num { text-align: right !important; font-variant-numeric: tabular-nums; }
+  .num { text-align: end !important; font-variant-numeric: tabular-nums; }
   .caps { letter-spacing: 2px; }
 </style>

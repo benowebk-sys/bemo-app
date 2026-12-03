@@ -200,6 +200,6 @@
   .treemap g.clickable { cursor: pointer; }
   .treemap g:hover rect { fill-opacity: 1; }
   .treemap text { pointer-events: none; font-family: var(--font-display); }
-  .swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; margin-right: var(--space-2); }
+  .swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; margin-inline-end: var(--space-2); }
   .danger { color: var(--danger); }
 </style>

@@ -52,6 +52,6 @@
 
 <style>
   .tool { display: flex; flex-direction: column; gap: var(--space-5); }
-  .steps { margin: var(--space-1) 0 0; padding-left: 1.2em; font-size: var(--text-sm); color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; }
+  .steps { margin: var(--space-1) 0 0; padding-inline-start: 1.2em; font-size: var(--text-sm); color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; }
   .code { margin: 0; width: 100%; white-space: pre-wrap; font-family: var(--font-mono); font-size: var(--text-xs); max-height: 260px; overflow: auto; color: var(--text-muted); }
 </style>

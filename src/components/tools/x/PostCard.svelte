@@ -56,9 +56,9 @@
   .thumb { position: relative; padding: 0; border: 0; background: var(--surface-2, var(--surface)); border-radius: var(--radius-md); overflow: hidden; aspect-ratio: 16 / 10; cursor: pointer; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 28px; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
-  blockquote { margin: 0; padding: var(--space-2) var(--space-3); border-left: 3px solid var(--content-border); color: var(--text-muted); font-size: var(--text-sm); white-space: pre-wrap; }
+  blockquote { margin: 0; padding: var(--space-2) var(--space-3); border-inline-start: 3px solid var(--content-border); color: var(--text-muted); font-size: var(--text-sm); white-space: pre-wrap; }
   footer { display: flex; gap: var(--space-3); font-size: var(--text-sm); color: var(--text-muted); align-items: center; }
-  .link { margin-left: auto; background: none; border: 0; color: var(--accent-hi); cursor: pointer; font: inherit; padding: 0; }
+  .link { margin-inline-start: auto; background: none; border: 0; color: var(--accent-hi); cursor: pointer; font: inherit; padding: 0; }
   .link:hover { text-decoration: underline; }
   .tag { font-size: var(--text-xs); }
 </style>

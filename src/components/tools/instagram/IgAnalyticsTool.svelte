@@ -163,9 +163,9 @@
   textarea.input { width: 100%; resize: vertical; }
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
-  th, td { padding: var(--space-2) var(--space-3); text-align: left; border-bottom: var(--hairline) solid var(--content-border); vertical-align: top; }
+  th, td { padding: var(--space-2) var(--space-3); text-align: start; border-bottom: var(--hairline) solid var(--content-border); vertical-align: top; }
   th .sub { font-weight: 400; font-size: var(--text-xs); color: var(--text-muted); }
-  td.num { font-variant-numeric: tabular-nums; text-align: right; }
+  td.num { font-variant-numeric: tabular-nums; text-align: end; }
   .link { border: 0; background: none; color: var(--accent-hi); cursor: pointer; padding: 0; font-weight: 600; font-size: inherit; }
   .charts { display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-3); }
   @media (max-width: 720px) { .charts { grid-template-columns: 1fr; } }

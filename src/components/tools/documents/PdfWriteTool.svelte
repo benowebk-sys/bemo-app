@@ -221,7 +221,7 @@
         </div>
         {#each entries as e, i (i)}
           <div class="group-row">
-            <div class="group-row-content"><input class="input full" type="text" bind:value={e.title} placeholder={$t("tools.pdfwrite.title")} style:margin-left="{e.level * 1.5}em" /></div>
+            <div class="group-row-content"><input class="input full" type="text" bind:value={e.title} placeholder={$t("tools.pdfwrite.title")} style:margin-inline-start="{e.level * 1.5}em" /></div>
             <div class="group-row-trailing btn-row">
               <input class="input" type="number" min="1" bind:value={e.page} style:width="5em" />
               <input class="input" type="number" min="0" max="4" bind:value={e.level} style:width="4em" />

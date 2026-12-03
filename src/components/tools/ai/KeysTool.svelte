@@ -158,8 +158,8 @@
   .grid label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-sm); color: var(--text-muted); }
   .grid label.wide { grid-column: 1 / -1; }
   .end { justify-content: flex-end; }
-  .pick { accent-color: var(--accent); margin-right: var(--space-2); }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); margin-right: 6px; }
+  .pick { accent-color: var(--accent); margin-inline-end: var(--space-2); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); margin-inline-end: 6px; }
   .dot.ok { background: var(--success); }
   .dot.bad { background: var(--danger); }
   .err { color: var(--danger); }

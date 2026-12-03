@@ -165,7 +165,7 @@
 <style>
   .tool { display: flex; flex-direction: column; gap: var(--space-5); }
   .profile { align-items: flex-start; }
-  .pic { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; margin-right: var(--space-3); flex: none; }
+  .pic { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; margin-inline-end: var(--space-3); flex: none; }
   .pic.big { width: 160px; height: 160px; }
   .stats { display: flex; gap: var(--space-4); margin: var(--space-2) 0; font-size: var(--text-sm); color: var(--text-muted); }
   .stats b { color: var(--text); }

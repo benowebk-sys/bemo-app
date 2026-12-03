@@ -170,10 +170,10 @@
   .chat { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: var(--space-4); align-items: start; }
   .list { max-height: 60vh; overflow: auto; }
   .pane { max-height: 60vh; overflow: auto; padding: var(--space-3); }
-  .row-btn { width: 100%; text-align: left; background: none; border: 0; cursor: pointer; color: inherit; font: inherit; }
+  .row-btn { width: 100%; text-align: start; background: none; border: 0; cursor: pointer; color: inherit; font: inherit; }
   .row-btn.on { background: rgba(10, 102, 194, 0.12); }
   .msg { max-width: 80%; margin-bottom: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: 14px; background: rgba(127, 127, 127, 0.12); }
-  .msg.mine { margin-left: auto; background: rgba(10, 102, 194, 0.18); }
+  .msg.mine { margin-inline-start: auto; background: rgba(10, 102, 194, 0.18); }
   .meta { color: var(--text-dim); margin-bottom: 2px; }
   .body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--text-sm); }
   @media (max-width: 700px) { .chat { grid-template-columns: 1fr; } }
