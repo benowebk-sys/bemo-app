@@ -254,6 +254,22 @@ input[type="radio"]:not([class]):disabled {
   transform: translateX(12px);
 }
 
+/* RTL: the knob starts on the right, so it must travel left */
+:root[dir="rtl"] .toggle.on .toggle-knob,
+:root[dir="rtl"] .toggle[aria-checked="true"] .toggle-knob {
+  transform: translateX(-16px);
+}
+
+:root[dir="rtl"] .toggle.on:active .toggle-knob,
+:root[dir="rtl"] .toggle[aria-checked="true"]:active .toggle-knob {
+  transform: translateX(-13px);
+}
+
+:root[dir="rtl"] .toggle-sm.on .toggle-knob,
+:root[dir="rtl"] .toggle-sm[aria-checked="true"] .toggle-knob {
+  transform: translateX(-12px);
+}
+
 /* ---------- Segmented control ---------- */
 
 .segmented,
