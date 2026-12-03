@@ -53,7 +53,7 @@
             <path d="M3 5.6 10.6 4.5v7.1H3zM11.6 4.4 21 3v8.6h-9.4zM3 12.4h7.6v7.1L3 18.4zM11.6 12.4H21V21l-9.4-1.3z" />
           </svg>
         {:else}
-          <span class="os-badge-glyph" style:--glyph="url(/brands/{onlyOs === 'macos' ? 'apple' : 'linux'}.svg)"></span>
+          <span class="os-badge-glyph" style:--glyph="url({onlyOs === 'macos' ? '/brands/apple.svg' : '/icons/terminal.svg'})"></span>
         {/if}
       </span>
     {/if}
