@@ -54,6 +54,14 @@
     gap: var(--space-2);
     pointer-events: none;
     max-width: 380px;
+    /* Toasts enter from the trailing edge: right in LTR, left in RTL. */
+    --toast-dx: 16px;
+    --toast-dx-out: 12px;
+  }
+
+  :global(:root[dir="rtl"]) .toast-container {
+    --toast-dx: -16px;
+    --toast-dx-out: -12px;
   }
 
   .toast {
@@ -72,6 +80,10 @@
     transform-origin: top right;
   }
 
+  :global(:root[dir="rtl"]) .toast {
+    transform-origin: top left;
+  }
+
   .toast.closing {
     animation: toast-out var(--duration-base) var(--ease-out) forwards;
   }
@@ -79,7 +91,7 @@
   @keyframes toast-in {
     from {
       opacity: 0;
-      transform: translateX(16px) scale(0.96);
+      transform: translateX(var(--toast-dx)) scale(0.96);
     }
     to {
       opacity: 1;
@@ -89,7 +101,7 @@
 
   @keyframes toast-out {
     from { opacity: 1; transform: translateX(0); }
-    to   { opacity: 0; transform: translateX(12px); }
+    to   { opacity: 0; transform: translateX(var(--toast-dx-out)); }
   }
 
   @media (prefers-reduced-motion: reduce) {

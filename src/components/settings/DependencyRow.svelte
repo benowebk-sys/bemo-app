@@ -317,11 +317,11 @@
             {/if}
             {#if path}
               <div class="menu-path" title={path}>
-                <code>{path}</code>
+                <code dir="ltr">{path}</code>
               </div>
             {:else if installDir}
               <div class="menu-path" title={installDir}>
-                <code>{installDir}</code>
+                <code dir="ltr">{installDir}</code>
               </div>
             {/if}
           </div>

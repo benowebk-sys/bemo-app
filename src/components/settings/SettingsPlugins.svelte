@@ -168,7 +168,7 @@
       </header>
       <div class="body">
         <p>A extensão foi extraída para:</p>
-        <code class="path">{installModal.path}</code>
+        <code class="path" dir="ltr">{installModal.path}</code>
         <button class="button" onclick={() => openFolder(installModal!.path)}>Abrir pasta</button>
         <h4>Como instalar / atualizar</h4>
         <p class="hint">{installModal.hint}</p>

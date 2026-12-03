@@ -109,12 +109,12 @@
       <button class="x" onclick={onClose} aria-label={$t('common.close') as string}>✕</button>
     </div>
 
-    <p class="file" title={filePath}>{filePath}</p>
+    <p class="file" title={filePath} dir="ltr">{filePath}</p>
 
     {#if stage === "done"}
       <div class="done">
         <p>{$t('downloads.vop.done')}</p>
-        <p class="result" title={resultPath}>{resultPath}</p>
+        <p class="result" title={resultPath} dir="ltr">{resultPath}</p>
         <button class="primary" onclick={onClose}>{$t('common.close')}</button>
       </div>
     {:else}

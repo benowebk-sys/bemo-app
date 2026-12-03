@@ -525,7 +525,7 @@
     {#if cookiesDir}
       <p class="dir-hint" title={cookiesDir}>
         <span>{$t("settings.cookies.dir_label")}</span>
-        <code>{cookiesDir}</code>
+        <code dir="ltr">{cookiesDir}</code>
       </p>
     {/if}
 

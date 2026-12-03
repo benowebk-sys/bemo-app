@@ -80,7 +80,7 @@
     <div class="setting-row">
       <div class="setting-col">
         <span class="setting-label">{$t('settings.download.default_output_dir')}</span>
-        <span class="setting-path">{settings.download.default_output_dir}</span>
+        <span class="setting-path" dir="ltr">{settings.download.default_output_dir}</span>
         {#if pathInfo && !pathInfo.ok}
           <span class="path-warning" role="status">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
