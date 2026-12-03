@@ -22,6 +22,9 @@ jobs:
   windows-installer:
     runs-on: windows-latest
     timeout-minutes: 90
+    # Write access only for attaching the installer to the test release (main only).
+    permissions:
+      contents: write
     env:
       NODE_OPTIONS: --max-old-space-size=6144
     steps:
@@ -149,3 +152,28 @@ jobs:
             $left = Get-ChildItem $install -Recurse -File -ErrorAction SilentlyContinue
             if ($left) { Write-Host "Files left after uninstall: $($left.Count)" }
           }
+
+      # Attaches the installer to a test release so it can be downloaded from the
+      # release page (a private repo: the downloader must be signed in to GitHub).
+      # Runs only for main; the release is created once, then the file is replaced.
+      - name: Publish test release with the installer
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = 'bemo-v0.1.0-test'
+          $setup = Get-ChildItem 'src-tauri/target/release/bundle/nsis' -Filter '*-setup.exe' | Select-Object -First 1
+          if (-not $setup) { throw 'No NSIS installer was produced' }
+          $asset = Join-Path $env:RUNNER_TEMP 'Bemo-Downloader-setup.exe'
+          Copy-Item -Path $setup.FullName -Destination $asset -Force
+
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --prerelease --title 'Bemo Downloader 0.1.0 (test build)' --notes "Test Windows installer built from commit $env:GITHUB_SHA. Private repo: sign in to GitHub to download."
+            if ($LASTEXITCODE -ne 0) { throw 'Could not create the test release' }
+          }
+          gh release upload $tag $asset --repo $env:GITHUB_REPOSITORY --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Could not upload the installer to the test release' }
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "Test release: $tag (installer attached)"
