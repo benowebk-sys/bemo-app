@@ -5030,7 +5030,8 @@
     "plugin_load_failed_title": "فشل تحميل الإضافة",
     "plugin_load_failed_hint": "تعذّر على Bemo Downloader تحميل هذه الإضافة. جرّب إعادة تثبيتها من المتجر.",
     "plugin_load_error_details": "التفاصيل: {{error}}",
-    "reinstall": "أعد التثبيت"
+    "reinstall": "أعد التثبيت",
+    "update_success": "تم تحديث {{name}} إلى الإصدار {{version}}"
   },
   "services": {
     "title": "يدعم YouTube وInstagram وأكثر من 1000 موقع",

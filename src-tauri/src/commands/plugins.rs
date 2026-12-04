@@ -499,3 +499,77 @@ pub async fn install_plugin_from_registry(
     emit_plugins_changed(&app);
     Ok(version)
 }
+
+#[derive(Debug, Serialize)]
+pub struct PluginUpdateInfo {
+    pub id: String,
+    pub installed_version: String,
+    pub latest_version: String,
+    pub repo: String,
+    pub has_update: bool,
+}
+
+/// Compares the installed plugin version with the latest release of its download source.
+/// Plugins without a download source, or whose release cannot be read, are left out.
+#[tauri::command]
+pub async fn check_plugin_updates(
+    state: tauri::State<'_, Arc<tokio::sync::RwLock<PluginManager>>>,
+) -> Result<Vec<PluginUpdateInfo>, String> {
+    let installed = {
+        let manager = state.read().await;
+        manager.installed_plugins().to_vec()
+    };
+
+    let client = crate::core::http_client::apply_global_proxy(
+        reqwest::Client::builder()
+            .user_agent("Bemo Downloader")
+            .timeout(std::time::Duration::from_secs(15)),
+    )
+    .build()
+    .map_err(|e| e.to_string())?;
+
+    let mut updates = Vec::new();
+
+    for plugin in &installed {
+        let repo = match &plugin.repo {
+            Some(r) if !r.trim().is_empty() => r.clone(),
+            _ => continue,
+        };
+
+        let api_url = format!("https://api.github.com/repos/{}/releases/latest", repo);
+        let release: GitHubRelease = match client.get(&api_url).send().await {
+            Ok(resp) => match resp.json().await {
+                Ok(r) => r,
+                Err(_) => continue,
+            },
+            Err(_) => continue,
+        };
+
+        let latest = release.tag_name.trim_start_matches('v').to_string();
+        if latest.is_empty() {
+            continue;
+        }
+        let has_update = latest != plugin.version;
+
+        updates.push(PluginUpdateInfo {
+            id: plugin.id.clone(),
+            installed_version: plugin.version.clone(),
+            latest_version: latest,
+            repo,
+            has_update,
+        });
+    }
+
+    Ok(updates)
+}
+
+/// Installs the latest release of a plugin from its download source, the same way as a fresh install.
+#[tauri::command]
+pub async fn update_plugin(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, Arc<tokio::sync::RwLock<PluginManager>>>,
+    plugin_id: String,
+    repo: String,
+) -> Result<String, String> {
+    install_plugin_from_registry(app, state, plugin_id, repo).await
+}

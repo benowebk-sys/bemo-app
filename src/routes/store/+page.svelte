@@ -91,6 +91,7 @@
   onMount(async () => {
     await refreshPlugins();
     loadingInstalled = false;
+    checkPluginUpdates();
     if (plugins.length === 0) {
       switchTab("browse");
     }
@@ -136,6 +137,52 @@
   }
 
   let installingId = $state<string | null>(null);
+
+  type PluginUpdateInfo = {
+    id: string;
+    installed_version: string;
+    latest_version: string;
+    repo: string;
+    has_update: boolean;
+  };
+
+  // Only plugins with a newer release on their download source are kept here.
+  let pluginUpdates = $state<Record<string, PluginUpdateInfo>>({});
+  let updatingId = $state<string | null>(null);
+
+  async function checkPluginUpdates() {
+    try {
+      const list = await invoke<PluginUpdateInfo[]>("check_plugin_updates");
+      const next: Record<string, PluginUpdateInfo> = {};
+      for (const info of list) {
+        if (info.has_update) next[info.id] = info;
+      }
+      pluginUpdates = next;
+    } catch {
+      pluginUpdates = {};
+    }
+  }
+
+  async function updatePlugin(id: string) {
+    const info = pluginUpdates[id];
+    if (!info || updatingId) return;
+    updatingId = id;
+    try {
+      const version = await invoke<string>("update_plugin", { pluginId: id, repo: info.repo });
+      await refreshPlugins();
+      const { [id]: _done, ...rest } = pluginUpdates;
+      pluginUpdates = rest;
+      const name = plugins.find((p) => p.id === id)?.name ?? id;
+      showToast("success", $t("store.update_success", { name, version }));
+    } catch (e: any) {
+      const raw = typeof e === "string" ? e : e?.message ?? $t("common.error");
+      const msg = raw.startsWith("NetworkUnreachable|")
+        ? $t("store.install_network_error")
+        : raw;
+      showToast("error", msg);
+    }
+    updatingId = null;
+  }
 
   async function installPlugin(id: string, repo: string) {
     installingId = id;
@@ -338,8 +385,22 @@
             {$t("store.by_author", { author: plugin.author })}
           {/if}
         </span>
+        {#if pluginUpdates[plugin.id]}
+          <span class="plugin-meta update-hint">
+            {$t("store.update_hint", { version: pluginUpdates[plugin.id].latest_version })}
+          </span>
+        {/if}
       </div>
       <div class="plugin-actions">
+        {#if pluginUpdates[plugin.id]}
+          <button
+            class="btn btn-primary install-btn update-btn"
+            disabled={updatingId === plugin.id}
+            onclick={() => updatePlugin(plugin.id)}
+          >
+            {updatingId === plugin.id ? $t("store.browse_loading") : $t("store.update_available")}
+          </button>
+        {/if}
         <div class="sidebar-toggle-row">
           <span class="sidebar-toggle-label">{$t("store.show_in_sidebar")}</span>
           <button

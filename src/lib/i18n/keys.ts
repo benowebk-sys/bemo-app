@@ -1529,6 +1529,7 @@ export type TranslationKeys =
   | 'store.uninstall'
   | 'store.update_available'
   | 'store.update_hint'
+  | 'store.update_success'
   | 'store.version'
 
   | 'study.common.cancel'

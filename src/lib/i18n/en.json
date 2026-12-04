@@ -5030,7 +5030,8 @@
     "plugin_load_failed_title": "Plugin failed to load",
     "plugin_load_failed_hint": "Bemo Downloader couldn't load this plugin. Try reinstalling it from the Store.",
     "plugin_load_error_details": "Details: {{error}}",
-    "reinstall": "Reinstall"
+    "reinstall": "Reinstall",
+    "update_success": "{{name}} updated to {{version}}"
   },
   "services": {
     "title": "Supports YouTube, Instagram and 1000+ sites",
