@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5
+
+- Bemo AI: after a profile card loads, "Choose items" lists the profile's posts as a thumbnail grid (photo or video badge, caption snippet, date). Tick the posts you want, use Select all or Clear, and "Download selected" downloads only those. The Photos and Videos tabs filter the grid. Download all still works as before.
+- Instagram and other profiles that need cookies: the list uses the same cookies file or browser setting as the download.
+
 ## 1.0.3
 
 - Navigation: the Study and Utilities entries show the boy mascot icon like the other entries, instead of a grey tile.

@@ -1,0 +1,1 @@
+Bemo Downloader 1.0.5: Bemo AI can list a profile's posts and download only the ones you choose (Choose items), with Photos and Videos filters.
