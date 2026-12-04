@@ -7,6 +7,10 @@
 - Telegram uploads: a real plugin error is shown as it is, not hidden behind a generic "command not found".
 - FFmpeg H.264 conversion no longer deletes the original before the new file is in place, and never overwrites a different file with the same name.
 - gallery-dl is downloaded at a pinned version and its SHA-256 is checked before it is used, the same as yt-dlp and FFmpeg. The copy shipped in the installer is checked the same way.
+- Audio tags: the cover thumbnail is shown for each track.
+- Background removal: a Remove button for the ONNX runtime.
+- Token cost tool: the count-only action and the tokenizer family list use the shared token helpers.
+- External tools (OCR, Word/PDF, Whisper, file search, KDE Connect, Spicetify): a short note in English and Arabic says what the app downloads and what you install yourself.
 
 ## 1.0.1
 
