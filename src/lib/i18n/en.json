@@ -4931,7 +4931,9 @@
     "tab": {
       "overview": "Overview",
       "terms": "Terms & Ethics",
-      "debug": "Debug Info"
+      "debug": "Debug Info",
+      "changelog": "Changelog",
+      "project": "Project"
     },
     "debug": {
       "title": "Debug Info",
@@ -4971,7 +4973,14 @@
     "update_error_check": "Could not check for updates. Check your connection and try again.",
     "update_error_download": "The update could not be downloaded. Try again.",
     "update_error_install": "The update could not be installed. Try again.",
-    "update_toast": "Version {{version}} is ready. Open About to update."
+    "update_toast": "Version {{version}} is ready. Open About to update.",
+    "features_title": "What Bemo does",
+    "feature_download": "Downloads video, audio and images from supported sites",
+    "feature_tools": "Built-in tools for files, media, OCR, PDF and more",
+    "feature_plugins": "Extra features from the Store. Each plugin can be updated or removed",
+    "feature_local": "Runs on your own computer, with no telemetry and no middleman servers",
+    "feature_languages": "Available in English and Arabic",
+    "feature_tech": "Built with Tauri, Rust and Svelte"
   },
   "store": {
     "title": "Store",
@@ -5960,5 +5969,8 @@
     "test_extract_cookies": "Test Bridge",
     "testing_cookies": "Testing...",
     "cookies_bridge_hint": "Zero-extension bridge automatically reads session cookies from your browser for private stories and highlights."
+  },
+  "changelog": {
+    "empty": "No changelog is available in this build."
   }
 }
