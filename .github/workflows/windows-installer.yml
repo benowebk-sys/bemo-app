@@ -107,7 +107,9 @@ jobs:
           $dir = Join-Path $env:GITHUB_WORKSPACE 'src-tauri/bundled'
           New-Item -ItemType Directory -Force -Path $dir | Out-Null
           $dest = Join-Path $dir 'gallery-dl.exe'
-          $url = 'https://github.com/gdl-org/builds/releases/latest/download/gallery-dl_windows.exe'
+          # Pinned tag and SHA-256; must match GALLERYDL_PINNED_* in bemo-core dependencies.rs.
+          $url = 'https://github.com/gdl-org/builds/releases/download/2026.12.04/gallery-dl_windows.exe'
+          $pinned = '6fc19233b9d3cfee6697a5ba2b67a0be44d31928036b5246ff1b4a1d91b1839d'
           $ok = $false
           for ($attempt = 1; $attempt -le 3 -and -not $ok; $attempt++) {
             try {
@@ -121,7 +123,9 @@ jobs:
           if (-not $ok) { throw 'Could not download gallery-dl_windows.exe' }
           $size = (Get-Item $dest).Length
           if ($size -lt 1MB) { throw "gallery-dl.exe is too small ($size bytes)" }
-          Write-Host ("gallery-dl.exe bundled: {0:N1} MB" -f ($size / 1MB))
+          $hash = (Get-FileHash -Algorithm SHA256 $dest).Hash.ToLower()
+          if ($hash -ne $pinned) { throw "gallery-dl.exe SHA-256 mismatch: $hash" }
+          Write-Host ("gallery-dl.exe bundled: {0:N1} MB, sha256 ok" -f ($size / 1MB))
           & $dest --version
 
       # Signs the installer for in-app updates. The private key and its password

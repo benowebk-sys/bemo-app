@@ -1141,6 +1141,16 @@ pub fn seed_bundled_gallerydl() {
         tracing::warn!("[gallery-dl] could not create {}: {}", bin_dir.display(), e);
         return;
     }
+    // Só copia se o SHA-256 do arquivo do instalador bater com o fixado (fail-closed).
+    let verified = std::fs::read(&bundled)
+        .map_err(anyhow::Error::from)
+        .and_then(|bytes| {
+            integrity::verify_sha256(&bytes, GALLERYDL_PINNED_SHA256, "gallery-dl (bundled)")
+        });
+    if let Err(e) = verified {
+        tracing::warn!("[gallery-dl] bundled copy rejected: {:#}", e);
+        return;
+    }
     match std::fs::copy(&bundled, &target) {
         Ok(_) => tracing::info!("[gallery-dl] copied bundled copy to {}", target.display()),
         Err(e) => tracing::warn!("[gallery-dl] could not copy bundled copy: {}", e),
@@ -1171,7 +1181,23 @@ pub async fn update_gallerydl() -> anyhow::Result<PathBuf> {
     download_gallerydl().await
 }
 
-/// Baixa o gallery-dl mais recente. Se o download falhar e o instalador trouxer
+/// Versão fixa do gallery-dl (tag do repositório gdl-org/builds). Atualizar
+/// junto com os SHA-256 abaixo: o binário só é aceito com o hash conferido.
+pub const GALLERYDL_PINNED_TAG: &str = "2026.12.04";
+
+/// SHA-256 pinados de cada build de gallery-dl da tag acima (confere com a API de releases).
+#[cfg(target_os = "windows")]
+pub const GALLERYDL_PINNED_SHA256: &str =
+    "6fc19233b9d3cfee6697a5ba2b67a0be44d31928036b5246ff1b4a1d91b1839d";
+#[cfg(target_os = "linux")]
+pub const GALLERYDL_PINNED_SHA256: &str =
+    "f8b360e20b7ec8b884cd799bfa90e30f51d2f13c9c5c0eaf6af6151783fe663b";
+#[cfg(target_os = "macos")]
+pub const GALLERYDL_PINNED_SHA256: &str =
+    "019083a37a0f99c7b94491ad54f5f93b9b3fec00528ec7e44bc8466328734854";
+
+/// Baixa o gallery-dl fixado na tag `GALLERYDL_PINNED_TAG`, com SHA-256 conferido
+/// antes de aceitar o arquivo. Se o download falhar e o instalador trouxer
 /// a cópia oficial, usa essa cópia; sem ela, o erro real sobe para a tela.
 pub async fn download_gallerydl() -> anyhow::Result<PathBuf> {
     let bin_dir = managed_bin_dir().ok_or_else(|| anyhow!("Could not determine data directory"))?;
@@ -1181,16 +1207,29 @@ pub async fn download_gallerydl() -> anyhow::Result<PathBuf> {
     let temp_path = bin_dir.join(".gallery-dl_download.tmp");
 
     #[cfg(target_os = "windows")]
-    let url = "https://github.com/gdl-org/builds/releases/latest/download/gallery-dl_windows.exe";
+    let asset = "gallery-dl_windows.exe";
     #[cfg(target_os = "linux")]
-    let url = "https://github.com/gdl-org/builds/releases/latest/download/gallery-dl_linux";
+    let asset = "gallery-dl_linux";
     #[cfg(target_os = "macos")]
-    let url = "https://github.com/gdl-org/builds/releases/latest/download/gallery-dl_macos";
+    let asset = "gallery-dl_macos";
     #[cfg(not(any(target_os = "windows", target_os = "linux", target_os = "macos")))]
     return Err(anyhow!("gallery-dl nao tem binario para este sistema"));
 
+    #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
+    let url = format!(
+        "https://github.com/gdl-org/builds/releases/download/{GALLERYDL_PINNED_TAG}/{asset}"
+    );
+
     let client = binary_download_client(GALLERYDL_TOTAL_TIMEOUT_SECS)?;
-    match download_file_with_retries(&client, url, &temp_path, "gallery-dl", 1_000_000, None).await
+    match download_file_with_retries(
+        &client,
+        &url,
+        &temp_path,
+        "gallery-dl",
+        1_000_000,
+        Some(GALLERYDL_PINNED_SHA256),
+    )
+    .await
     {
         Ok(()) => {}
         Err(download_error) => {
@@ -1201,7 +1240,11 @@ pub async fn download_gallerydl() -> anyhow::Result<PathBuf> {
                 "[gallery-dl] download failed, using the copy shipped with the app: {:#}",
                 download_error
             );
-            std::fs::copy(&bundled, &temp_path)
+            // A cópia do instalador também precisa bater com o hash fixado.
+            let bytes = std::fs::read(&bundled)
+                .map_err(|e| anyhow!("Could not read the bundled gallery-dl: {}", e))?;
+            integrity::verify_sha256(&bytes, GALLERYDL_PINNED_SHA256, "gallery-dl (bundled)")?;
+            std::fs::write(&temp_path, &bytes)
                 .map_err(|e| anyhow!("Could not copy the bundled gallery-dl into place: {}", e))?;
         }
     }
