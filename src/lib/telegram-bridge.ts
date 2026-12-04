@@ -1408,6 +1408,9 @@ export function translateTelegramError(errorString: string, tr?: (key: string) =
 
 export async function telegramUploadFile(args: TelegramUploadArgs): Promise<{ success: boolean; messageId?: number }> {
   const sendAs = args.sendAs ?? "video";
+  // The Telegram plugin dispatches these upload commands itself (plugins/telegram lib.rs).
+  // There is no app-level command with these names, so a fallback here would hide the
+  // plugin's real error behind "command not found". Errors now propagate unchanged.
   if (args.botToken) {
     return pluginInvoke<{ success: boolean; messageId?: number }>("telegram", "telegram_bot_upload_file", {
       botToken: args.botToken,
@@ -1417,16 +1420,6 @@ export async function telegramUploadFile(args: TelegramUploadArgs): Promise<{ su
       customThumbnailPath: args.customThumbnailPath ?? null,
       caption: args.caption ?? null,
       sendAs,
-    }).catch(async () => {
-      return invoke<{ success: boolean; messageId?: number }>("telegram_bot_upload_file", {
-        botToken: args.botToken,
-        chatId: String(args.destChatId),
-        filePath: args.filePath,
-        customFileName: args.customFileName ?? null,
-        customThumbnailPath: args.customThumbnailPath ?? null,
-        caption: args.caption ?? null,
-        sendAs,
-      });
     });
   }
   return pluginInvoke<{ success: boolean; messageId?: number }>("telegram", "telegram_user_upload_file", {
@@ -1436,14 +1429,6 @@ export async function telegramUploadFile(args: TelegramUploadArgs): Promise<{ su
     customThumbnailPath: args.customThumbnailPath ?? null,
     caption: args.caption ?? null,
     sendAs,
-  }).catch(async () => {
-    return invoke<{ success: boolean; messageId?: number }>("telegram_user_upload_file", {
-      chatId: args.destChatId,
-      filePath: args.filePath,
-      customFileName: args.customFileName ?? null,
-      customThumbnailPath: args.customThumbnailPath ?? null,
-      caption: args.caption ?? null,
-      sendAs,
-    });
   });
 }
+
