@@ -95,6 +95,19 @@
     }
   }
 
+  async function removeRuntime() {
+    busy = "runtime";
+    try {
+      await invoke("tool_onnx_runtime_remove");
+      showToast("success", $t("tools.common.done") as string);
+    } catch (e) {
+      showToast("error", errText(e));
+    } finally {
+      busy = null;
+      await refresh();
+    }
+  }
+
   async function downloadModel() {
     busy = "model";
     try {
@@ -180,6 +193,8 @@
               <button class="btn btn-primary btn-sm" type="button" disabled={busy !== null} onclick={installRuntime}>{busy === "runtime" ? $t("tools.common.installing") : $t("tools.common.install")}</button>
             {/if}
             <button class="btn btn-secondary btn-sm" type="button" disabled={busy !== null} onclick={installRuntimeLocal}>{$t("tools.imgbg.use_local_lib")}</button>
+          {:else if status?.runtime.installed}
+            <button class="btn btn-ghost btn-sm" type="button" disabled={busy !== null} onclick={removeRuntime}>{$t("tools.common.remove")}</button>
           {/if}
         </div>
       </div>
