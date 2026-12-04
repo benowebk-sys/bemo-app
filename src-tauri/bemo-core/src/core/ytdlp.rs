@@ -3925,6 +3925,13 @@ pub async fn download_video(
                     find_downloaded_file(output_dir, url).await?
                 }
             };
+            // Some TikTok files still come out as HEVC (no H.264 offered, or the
+            // merge fallback took the default choice). Re-encode those to H.264 + AAC.
+            let file_path = if tiktok_selector_active && ffmpeg_available {
+                crate::core::ffmpeg::ensure_h264_for_playback(file_path).await
+            } else {
+                file_path
+            };
             if download_subtitles {
                 let moved = ensure_subtitles_next_to_media(
                     output_dir,
@@ -4568,13 +4575,6 @@ async fn run_override_command(
     let file_path = match file_path {
         Some(p) if p.exists() => p,
         _ => find_downloaded_file(output_dir, url).await?,
-    };
-    // Some TikTok files still come out as HEVC (no H.264 offered, or the
-    // merge fallback took the default choice). Re-encode those to H.264 + AAC.
-    let file_path = if tiktok_selector_active && ffmpeg_available {
-        crate::core::ffmpeg::ensure_h264_for_playback(file_path).await
-    } else {
-        file_path
     };
     if download_subtitles {
         ensure_subtitles_next_to_media(output_dir, &file_path, download_started_at, url);
