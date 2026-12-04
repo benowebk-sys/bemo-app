@@ -676,7 +676,16 @@ pub async fn ensure_h264_for_playback(path: PathBuf) -> PathBuf {
 }
 
 async fn transcode_to_h264_mp4(input: &Path) -> anyhow::Result<PathBuf> {
-    let final_path = input.with_extension("mp4");
+    let mut final_path = input.with_extension("mp4");
+    // Never overwrite a different existing file that shares the stem (e.g. a.mp4 next to a.mkv).
+    if final_path != input && final_path.exists() {
+        let stem = input
+            .file_stem()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_string();
+        final_path = input.with_file_name(format!("{stem} (h264).mp4"));
+    }
     let temp_path = input.with_extension("h264.tmp.mp4");
     let output = crate::core::process::command("ffmpeg")
         .args(["-y", "-nostdin", "-v", "error", "-i"])
@@ -713,10 +722,11 @@ async fn transcode_to_h264_mp4(input: &Path) -> anyhow::Result<PathBuf> {
         return Err(anyhow!("ffmpeg returned code {}: {}", output.status, last));
     }
 
+    // Move the new file into place first, so a failed rename never leaves the user with no video.
+    std::fs::rename(&temp_path, &final_path)?;
     if input != final_path {
         let _ = std::fs::remove_file(input);
     }
-    std::fs::rename(&temp_path, &final_path)?;
     Ok(final_path)
 }
 
