@@ -1279,6 +1279,7 @@ pub fn run() {
             commands::bemo_ai::http::bemo_ai_resolve_facebook_avatar,
             commands::bemo_ai::bemo_ai_run_gallery_dl_download,
             commands::bemo_ai::bemo_ai_cancel_download,
+            commands::bemo_ai::listing::bemo_ai_list_profile_posts,
             commands::bemo_ai::bemo_ai_save_app_settings,
             commands::bemo_ai::bemo_ai_load_app_settings,
             commands::bemo_ai::bemo_ai_load_profiles,

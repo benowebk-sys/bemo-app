@@ -136,6 +136,21 @@ export async function runGalleryDlDownload(
   });
 }
 
+export interface ListedPost {
+  id: string;
+  permalink: string;
+  caption: string;
+  date: string | null;
+  thumbnail: string | null;
+  media_count: number;
+  has_photo: boolean;
+  has_video: boolean;
+}
+
+export async function listProfilePosts(url: string, cookiesFile: string | null): Promise<ListedPost[]> {
+  return await invoke<ListedPost[]>('bemo_ai_list_profile_posts', { url, cookiesFile });
+}
+
 export async function cancelDownload(downloadId: string): Promise<string> {
   return await invoke<string>('bemo_ai_cancel_download', { downloadId });
 }

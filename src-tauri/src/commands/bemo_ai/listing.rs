@@ -1,0 +1,201 @@
+use super::args::UA;
+use super::bemo_ai_dir;
+use super::cookies::resolve_active_cookies;
+use super::dispatcher::detect_platform_name;
+use super::fetcher::{ensure_latest_gallery_dl, resolve_gallery_dl};
+use serde::Serialize;
+use serde_json::Value;
+use std::collections::HashMap;
+use std::process::{Command, Stdio};
+use tauri::command;
+
+const LIST_RANGE: &str = "1-200";
+const MAX_POSTS: usize = 200;
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct ListedPost {
+    pub id: String,
+    pub permalink: String,
+    pub caption: String,
+    pub date: Option<String>,
+    pub thumbnail: Option<String>,
+    pub media_count: u32,
+    pub has_photo: bool,
+    pub has_video: bool,
+}
+
+fn str_field(meta: &Value, keys: &[&str]) -> Option<String> {
+    keys.iter().find_map(|key| match meta.get(*key) {
+        Some(Value::String(s)) if !s.trim().is_empty() => Some(s.trim().to_string()),
+        _ => None,
+    })
+}
+
+/// Reads the "-j" (dump JSON, no download) output of the engine and groups
+/// the file messages by post permalink, keeping the order they first appear.
+pub fn parse_listing(stdout: &str, platform: &str) -> Vec<ListedPost> {
+    let mut order: Vec<String> = Vec::new();
+    let mut posts: HashMap<String, ListedPost> = HashMap::new();
+
+    for line in stdout.lines() {
+        let Ok(value) = serde_json::from_str::<Value>(line.trim()) else {
+            continue;
+        };
+        let Some(arr) = value.as_array() else {
+            continue;
+        };
+        // gallery-dl message code 3 is a file URL (Message.Url); its metadata object follows it.
+        if arr.first().and_then(Value::as_u64) != Some(3) {
+            continue;
+        }
+        let Some(meta) = arr.get(2).filter(|m| m.is_object()) else {
+            continue;
+        };
+
+        let shortcode = str_field(meta, &["post_shortcode", "shortcode"]);
+        let permalink = match shortcode {
+            Some(code) if platform.eq_ignore_ascii_case("instagram") => {
+                format!("https://www.instagram.com/p/{}/", code)
+            }
+            _ => match str_field(meta, &["post_url"]) {
+                Some(url) => url,
+                None => continue,
+            },
+        };
+
+        let ext = str_field(meta, &["extension"])
+            .unwrap_or_default()
+            .to_ascii_lowercase();
+        let is_video = matches!(ext.as_str(), "mp4" | "mov" | "webm" | "m4v");
+
+        let entry = posts.entry(permalink.clone()).or_insert_with(|| {
+            order.push(permalink.clone());
+            ListedPost {
+                id: permalink.clone(),
+                permalink: permalink.clone(),
+                caption: String::new(),
+                date: None,
+                thumbnail: None,
+                media_count: 0,
+                has_photo: false,
+                has_video: false,
+            }
+        });
+
+        entry.media_count += 1;
+        if is_video {
+            entry.has_video = true;
+        } else {
+            entry.has_photo = true;
+        }
+        if entry.caption.is_empty() {
+            entry.caption = str_field(meta, &["description", "caption"]).unwrap_or_default();
+        }
+        if entry.date.is_none() {
+            entry.date = str_field(meta, &["date"]);
+        }
+        if entry.thumbnail.is_none() {
+            entry.thumbnail = str_field(meta, &["display_url", "thumbnail_url"]);
+        }
+    }
+
+    order
+        .into_iter()
+        .filter_map(|key| posts.remove(&key))
+        .take(MAX_POSTS)
+        .collect()
+}
+
+/// Lists the recent posts of a profile without downloading anything.
+/// Returns the plain code "LISTING_FAILED" when the engine cannot read the profile.
+#[command]
+pub async fn bemo_ai_list_profile_posts(
+    url: String,
+    cookies_file: Option<String>,
+) -> Result<Vec<ListedPost>, String> {
+    let app_dir = bemo_ai_dir()?;
+    let gallery_bin = match resolve_gallery_dl(&app_dir) {
+        Some(p) => p,
+        None => ensure_latest_gallery_dl(&app_dir).await?,
+    };
+
+    let platform = detect_platform_name(&url);
+    let settings_path = app_dir.join("app_settings.json");
+    let browser_setting: Option<String> = std::fs::read_to_string(&settings_path)
+        .ok()
+        .and_then(|c| serde_json::from_str::<super::AppSettings>(&c).ok())
+        .and_then(|s| s.browser_cookies);
+
+    let resolved = resolve_active_cookies(
+        platform,
+        cookies_file.as_deref(),
+        browser_setting.as_deref(),
+        &app_dir,
+    );
+
+    let mut args: Vec<String> = vec![
+        "-j".to_string(),
+        "--range".to_string(),
+        LIST_RANGE.to_string(),
+        "-o".to_string(),
+        format!("user-agent={}", UA),
+        "--sleep-request".to_string(),
+        "1.5".to_string(),
+    ];
+    if let Some(path) = resolved.cookie_file_path() {
+        args.push("--cookies".to_string());
+        args.push(path.to_string_lossy().to_string());
+    }
+    if let Some(browser) = resolved.browser_arg() {
+        args.push("--cookies-from-browser".to_string());
+        args.push(browser.to_string());
+    }
+    args.push(url);
+
+    let output = tauri::async_runtime::spawn_blocking(move || {
+        let mut cmd = Command::new(&gallery_bin);
+        cmd.args(&args).stdin(Stdio::null());
+        #[cfg(target_os = "windows")]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
+        }
+        cmd.output()
+    })
+    .await
+    .map_err(|_| "LISTING_FAILED".to_string())?
+    .map_err(|_| "LISTING_FAILED".to_string())?;
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let posts = parse_listing(&stdout, platform);
+    if posts.is_empty() && !output.status.success() {
+        return Err("LISTING_FAILED".to_string());
+    }
+    Ok(posts)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn groups_files_by_post_and_flags_types() {
+        let stdout = concat!(
+            "[2, {\"username\": \"demo\"}]\n",
+            "[3, \"https://cdn/a.jpg\", {\"post_shortcode\": \"ABC\", \"extension\": \"jpg\", ",
+            "\"description\": \"hello  there\", \"date\": \"2024-01-02 03:04:05\", ",
+            "\"display_url\": \"https://cdn/t.jpg\"}]\n",
+            "[3, \"https://cdn/v.mp4\", {\"shortcode\": \"ABC\", \"extension\": \"mp4\"}]\n",
+            "[3, \"https://cdn/b.jpg\", {\"shortcode\": \"DEF\", \"extension\": \"jpg\"}]\n",
+            "not json\n",
+        );
+        let posts = parse_listing(stdout, "Instagram");
+        assert_eq!(posts.len(), 2);
+        assert_eq!(posts[0].permalink, "https://www.instagram.com/p/ABC/");
+        assert_eq!(posts[0].media_count, 2);
+        assert!(posts[0].has_photo && posts[0].has_video);
+        assert_eq!(posts[0].caption, "hello  there");
+        assert_eq!(posts[0].thumbnail.as_deref(), Some("https://cdn/t.jpg"));
+        assert!(posts[1].has_photo && !posts[1].has_video);
+    }
+}
