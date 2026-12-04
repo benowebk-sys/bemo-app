@@ -211,9 +211,12 @@ jobs:
 
           $signature = (Get-Content -Raw -Path $sigFile.FullName).Trim()
           $pubDate = [DateTime]::UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", [Globalization.CultureInfo]::InvariantCulture)
+          # Short changelog for this version from release-notes/<version>.txt, if it exists.
+          $notesFile = Join-Path $env:GITHUB_WORKSPACE "release-notes/$version.txt"
+          $notes = if (Test-Path $notesFile) { (Get-Content -Raw -Path $notesFile).Trim() } else { "Bemo Downloader $version" }
           $manifest = [ordered]@{
             version   = $version
-            notes     = "Bemo Downloader $version"
+            notes     = $notes
             pub_date  = $pubDate
             platforms = [ordered]@{
               'windows-x86_64' = [ordered]@{
