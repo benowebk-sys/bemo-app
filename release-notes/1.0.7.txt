@@ -1,0 +1,1 @@
+Bemo Downloader 1.0.7: Bemo AI Choose items grid (pick posts from a profile and download only those, with Photos and Videos tabs), and Tesseract OCR, LibreOffice, Everything es, fd and KDE Connect can be installed from the app with an Install button. Each download is checked with SHA-256 before it is installed.
