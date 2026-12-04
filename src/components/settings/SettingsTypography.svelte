@@ -348,36 +348,6 @@
         <span class="slider-edge">1.25×</span>
       </div>
     </div>
-
-    <div class="card preview-card">
-      <div class="setting-row">
-        <div class="setting-col">
-          <span class="setting-label">{$t("settings.typography.preview_title")}</span>
-          <span class="setting-path">
-            {$t("settings.typography.preview_desc")}
-          </span>
-        </div>
-      </div>
-      <div class="preview-pane">
-        <h1 class="preview-h1">Aula 03 · Anatomia do coração</h1>
-        <h2 class="preview-h2">Conceitos chave</h2>
-        <p class="preview-body">
-          O coração tem <a class="preview-link">[[câmaras cardíacas]]</a>
-          divididas em átrios e ventrículos. O ventrículo esquerdo é mais musculoso
-          porque bombeia sangue contra a resistência sistêmica.
-        </p>
-        <ul class="preview-list">
-          <li>Átrio direito recebe sangue venoso da veia cava.</li>
-          <li>Ventrículo esquerdo bombeia para a aorta.</li>
-        </ul>
-        <pre class="preview-code"><code>{`def calcular_fc_max(idade: int) -> int:
-    return 220 - idade`}</code></pre>
-        <p class="preview-props">
-          <span class="prop">status:: <strong>TODO</strong></span>
-          <span class="prop">deadline:: 2026-05-12</span>
-        </p>
-      </div>
-    </div>
   </section>
 {/if}
 

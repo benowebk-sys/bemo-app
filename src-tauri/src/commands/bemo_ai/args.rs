@@ -215,19 +215,19 @@ pub fn build_yt_dlp_args(options: &YtDlpArgsOptions) -> Vec<String> {
     let plat_lower = options.platform.to_lowercase();
     if plat_lower == "tiktok" {
         args.push("--sleep-requests".to_string());
-        args.push("0.5:1.2".to_string());
+        args.push("0.8".to_string());
         args.push("--retry-sleep".to_string());
-        args.push("429:exp=5:30".to_string());
+        args.push("http:exp=5:30".to_string());
     } else if plat_lower == "instagram" {
         args.push("--sleep-requests".to_string());
-        args.push("1.0:2.0".to_string());
+        args.push("1.5".to_string());
         args.push("--retry-sleep".to_string());
-        args.push("429:exp=5:30".to_string());
+        args.push("http:exp=5:30".to_string());
     } else if plat_lower == "x" {
         args.push("--sleep-requests".to_string());
-        args.push("0.8:1.8".to_string());
+        args.push("1.3".to_string());
         args.push("--retry-sleep".to_string());
-        args.push("429:exp=5:30".to_string());
+        args.push("http:exp=5:30".to_string());
     }
 
     if let Some(proxy) = options.proxy {
@@ -331,7 +331,7 @@ mod tests {
         assert!(args.contains(&"--impersonate".to_string()));
         assert!(args.contains(&"chrome".to_string()));
         assert!(args.contains(&"--retry-sleep".to_string()));
-        assert!(args.contains(&"429:exp=5:30".to_string()));
+        assert!(args.contains(&"http:exp=5:30".to_string()));
 
         let dash_dash_pos = args.iter().position(|r| r == "--").unwrap();
         assert_eq!(dash_dash_pos, args.len() - 2);
@@ -426,6 +426,43 @@ mod tests {
         let browser_cookie_pos = args.iter().position(|r| r == "--cookies-from-browser");
         assert!(browser_cookie_pos.is_some());
         assert_eq!(args[browser_cookie_pos.unwrap() + 1], "chrome");
+    }
+
+    #[test]
+    fn test_yt_dlp_sleep_requests_is_single_number() {
+        // yt-dlp takes one float for --sleep-requests; a range such as "1.0:2.0" is rejected.
+        // --retry-sleep must use a [TYPE:]EXPR form that yt-dlp accepts (not "429:...").
+        let dest = PathBuf::from("C:/downloads/Bemo AI/instagram/creator/videos");
+        for platform in ["tiktok", "instagram", "x"] {
+            let opts = YtDlpArgsOptions {
+                dest_dir: &dest,
+                platform,
+                clean_url: "https://www.instagram.com/creator/",
+                cookie_path: None,
+                browser_cookie_arg: None,
+                proxy: None,
+                skip_replies: None,
+                break_on_existing: None,
+            };
+
+            let args = build_yt_dlp_args(&opts);
+
+            let sleep_pos = args
+                .iter()
+                .position(|r| r == "--sleep-requests")
+                .unwrap_or_else(|| panic!("{platform}: --sleep-requests missing"));
+            let sleep_value = &args[sleep_pos + 1];
+            let parsed: f64 = sleep_value.parse().unwrap_or_else(|_| {
+                panic!("{platform}: --sleep-requests value {sleep_value:?} is not a float")
+            });
+            assert!(parsed > 0.0, "{platform}: sleep must be positive");
+
+            let retry_pos = args
+                .iter()
+                .position(|r| r == "--retry-sleep")
+                .unwrap_or_else(|| panic!("{platform}: --retry-sleep missing"));
+            assert_eq!(args[retry_pos + 1], "http:exp=5:30");
+        }
     }
 
     #[test]
