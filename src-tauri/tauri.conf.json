@@ -65,7 +65,8 @@
     "copyright": "© Belal Mohamed",
     "resources": {
       "../browser-extension/chrome/": "browser-extension/chrome/",
-      "../browser-extension/firefox/": "browser-extension/firefox/"
+      "../browser-extension/firefox/": "browser-extension/firefox/",
+      "bundled/": "bundled/"
     },
     "icon": [
       "icons/32x32.png",

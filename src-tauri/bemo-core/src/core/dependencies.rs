@@ -420,6 +420,8 @@ async fn download_ffmpeg() -> anyhow::Result<PathBuf> {
     let downloads = ffmpeg_download_urls();
 
     let client = crate::core::http_client::apply_global_proxy(reqwest::Client::builder())
+        .connect_timeout(std::time::Duration::from_secs(30))
+        .read_timeout(std::time::Duration::from_secs(60))
         .timeout(std::time::Duration::from_secs(1200))
         .build()?;
 
@@ -684,7 +686,7 @@ async fn fetch_ffmpeg_archive_once(
         .get(url)
         .send()
         .await
-        .map_err(|e| anyhow!("Failed to download FFmpeg: {}", e))?;
+        .map_err(|e| anyhow!("Failed to download FFmpeg: {}", describe_error(&e)))?;
     if !response.status().is_success() {
         return Err(anyhow!(
             "Failed to download FFmpeg from {}: HTTP {}",
@@ -701,7 +703,7 @@ async fn fetch_ffmpeg_archive_once(
     while let Some(chunk) = response
         .chunk()
         .await
-        .map_err(|e| anyhow!("FFmpeg download interrupted: {}", e))?
+        .map_err(|e| anyhow!("FFmpeg download interrupted: {}", describe_error(&e)))?
     {
         hasher.update(&chunk);
         file.write_all(&chunk).await?;
@@ -897,23 +899,21 @@ async fn download_deno() -> anyhow::Result<PathBuf> {
     let asset_name = url.rsplit('/').next().unwrap_or("deno.zip");
     let sums_url = format!("{url}.sha256sum");
 
-    let client = crate::core::http_client::apply_global_proxy(reqwest::Client::builder())
-        .timeout(std::time::Duration::from_secs(300))
-        .build()?;
-
+    let client = binary_download_client(900)?;
     let expected_sha256 = integrity::expected_from_sums_url(&client, &sums_url, asset_name).await?;
 
-    let response = client.get(url).send().await?;
-    if !response.status().is_success() {
-        return Err(anyhow!(
-            "Failed to download Deno: HTTP {}",
-            response.status()
-        ));
-    }
-
-    let bytes = response.bytes().await?;
-    integrity::verify_sha256(&bytes, &expected_sha256, "deno")?;
-    let data = bytes.to_vec();
+    let archive_tmp = bin_dir.join(format!("{}.download", asset_name));
+    download_file_with_retries(
+        &client,
+        url,
+        &archive_tmp,
+        "deno",
+        1_000_000,
+        Some(expected_sha256.as_str()),
+    )
+    .await?;
+    let data = tokio::fs::read(&archive_tmp).await?;
+    let _ = tokio::fs::remove_file(&archive_tmp).await;
     let bin_dir_clone = bin_dir.clone();
     let deno_name_clone = deno_name.clone();
 
@@ -968,6 +968,185 @@ async fn download_deno() -> anyhow::Result<PathBuf> {
     Ok(deno_target)
 }
 
+// --- shared download helpers for managed binaries ---
+
+/// Tentativas de cada download de binário gerenciado (a primeira incluída).
+const BINARY_DOWNLOAD_ATTEMPTS: u32 = 4;
+
+/// Teto total de um download de gallery-dl (o build pesa dezenas de MB).
+const GALLERYDL_TOTAL_TIMEOUT_SECS: u64 = 1_800;
+
+/// Pasta com os binários que o instalador traz junto (`resources/bundled`).
+static BUNDLED_DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// Registrado uma vez no setup do Tauri. Sem chamada, nada é copiado do instalador.
+pub fn set_bundled_dir(dir: PathBuf) {
+    let _ = BUNDLED_DIR.set(dir);
+}
+
+/// Cliente para baixar binários: conexão com teto curto, leitura com folga e um
+/// teto total generoso. Nada de corte fixo de 180 s, que derrubava links lentos.
+pub(crate) fn binary_download_client(total_timeout_secs: u64) -> anyhow::Result<reqwest::Client> {
+    Ok(
+        crate::core::http_client::apply_global_proxy(reqwest::Client::builder())
+            .connect_timeout(std::time::Duration::from_secs(30))
+            .read_timeout(std::time::Duration::from_secs(60))
+            .timeout(std::time::Duration::from_secs(total_timeout_secs))
+            .build()?,
+    )
+}
+
+/// Texto do erro com a cadeia de causas. O `Display` do reqwest diz só
+/// "error sending request"; a causa real (DNS, TLS, reset) fica em `source()`.
+pub(crate) fn describe_error(error: &(dyn std::error::Error + 'static)) -> String {
+    let mut text = error.to_string();
+    let mut cause = error.source();
+    while let Some(inner) = cause {
+        let piece = inner.to_string();
+        if !text.contains(&piece) {
+            text.push_str(": ");
+            text.push_str(&piece);
+        }
+        cause = inner.source();
+    }
+    text
+}
+
+/// Baixa `url` para `dest` em streaming, com tentativas e backoff. Com
+/// `expected_sha256`, confere o hash antes de aceitar o arquivo (fail-closed).
+/// Erro de rede, de tamanho ou de hash descarta o parcial e tenta de novo.
+pub(crate) async fn download_file_with_retries(
+    client: &reqwest::Client,
+    url: &str,
+    dest: &std::path::Path,
+    label: &str,
+    min_bytes: u64,
+    expected_sha256: Option<&str>,
+) -> anyhow::Result<()> {
+    let mut last_error = anyhow!("{} download failed", label);
+    for attempt in 1..=BINARY_DOWNLOAD_ATTEMPTS {
+        match stream_file_once(client, url, dest, label, min_bytes, expected_sha256).await {
+            Ok(()) => return Ok(()),
+            Err(e) => {
+                tracing::warn!(
+                    "[download] {} attempt {}/{} failed: {:#}",
+                    label,
+                    attempt,
+                    BINARY_DOWNLOAD_ATTEMPTS,
+                    e
+                );
+                let _ = tokio::fs::remove_file(dest).await;
+                last_error = e;
+                if attempt < BINARY_DOWNLOAD_ATTEMPTS {
+                    tokio::time::sleep(std::time::Duration::from_secs(2u64.pow(attempt))).await;
+                }
+            }
+        }
+    }
+    Err(last_error)
+}
+
+async fn stream_file_once(
+    client: &reqwest::Client,
+    url: &str,
+    dest: &std::path::Path,
+    label: &str,
+    min_bytes: u64,
+    expected_sha256: Option<&str>,
+) -> anyhow::Result<()> {
+    use sha2::{Digest, Sha256};
+    use tokio::io::AsyncWriteExt;
+
+    let mut response = client.get(url).send().await.map_err(|e| {
+        anyhow!(
+            "{}: could not reach the download server ({})",
+            label,
+            describe_error(&e)
+        )
+    })?;
+    if !response.status().is_success() {
+        return Err(anyhow!(
+            "{}: HTTP {} from {}",
+            label,
+            response.status(),
+            url
+        ));
+    }
+
+    let mut file = tokio::fs::File::create(dest).await?;
+    let mut hasher = Sha256::new();
+    let mut written: u64 = 0;
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|e| anyhow!("{}: download interrupted ({})", label, describe_error(&e)))?
+    {
+        hasher.update(&chunk);
+        file.write_all(&chunk).await?;
+        written += chunk.len() as u64;
+    }
+    file.flush().await?;
+    drop(file);
+
+    if written < min_bytes {
+        return Err(anyhow!(
+            "{}: downloaded file is too small ({} bytes), likely an error page",
+            label,
+            written
+        ));
+    }
+    if let Some(expected) = expected_sha256 {
+        let actual: String = hasher
+            .finalize()
+            .iter()
+            .map(|b| format!("{:02x}", b))
+            .collect();
+        if actual != expected.to_lowercase() {
+            return Err(anyhow!(
+                "{}: checksum does not match (expected {}, got {}). Download discarded.",
+                label,
+                expected,
+                actual
+            ));
+        }
+        tracing::info!("[integrity] {} verificado (sha256 confere)", label);
+    }
+    Ok(())
+}
+
+/// gallery-dl.exe trazido pelo instalador, quando existe e tem tamanho de binário.
+fn bundled_gallerydl() -> Option<PathBuf> {
+    if !cfg!(target_os = "windows") {
+        return None;
+    }
+    let path = BUNDLED_DIR.get()?.join("gallery-dl.exe");
+    let size = std::fs::metadata(&path).ok()?.len();
+    (size >= 1_000_000).then_some(path)
+}
+
+/// Primeira execução: copia o gallery-dl do instalador para a pasta de ferramentas,
+/// para o app funcionar sem rede. Nunca sobrescreve um arquivo que já existe.
+pub fn seed_bundled_gallerydl() {
+    let Some(bin_dir) = managed_bin_dir() else {
+        return;
+    };
+    let target = bin_dir.join(bin_name("gallery-dl"));
+    if target.exists() {
+        return;
+    }
+    let Some(bundled) = bundled_gallerydl() else {
+        return;
+    };
+    if let Err(e) = std::fs::create_dir_all(&bin_dir) {
+        tracing::warn!("[gallery-dl] could not create {}: {}", bin_dir.display(), e);
+        return;
+    }
+    match std::fs::copy(&bundled, &target) {
+        Ok(_) => tracing::info!("[gallery-dl] copied bundled copy to {}", target.display()),
+        Err(e) => tracing::warn!("[gallery-dl] could not copy bundled copy: {}", e),
+    }
+}
+
 pub async fn ensure_gallerydl() -> Option<PathBuf> {
     if let Some(path) = find_tool("gallery-dl").await {
         return Some(path);
@@ -975,7 +1154,7 @@ pub async fn ensure_gallerydl() -> Option<PathBuf> {
 
     match download_gallerydl().await {
         Ok(path) => return Some(path),
-        Err(e) => tracing::warn!("Failed to download gallery-dl: {}", e),
+        Err(e) => tracing::warn!("Failed to download gallery-dl: {:#}", e),
     }
 
     None
@@ -992,11 +1171,14 @@ pub async fn update_gallerydl() -> anyhow::Result<PathBuf> {
     download_gallerydl().await
 }
 
+/// Baixa o gallery-dl mais recente. Se o download falhar e o instalador trouxer
+/// a cópia oficial, usa essa cópia; sem ela, o erro real sobe para a tela.
 pub async fn download_gallerydl() -> anyhow::Result<PathBuf> {
     let bin_dir = managed_bin_dir().ok_or_else(|| anyhow!("Could not determine data directory"))?;
     std::fs::create_dir_all(&bin_dir)?;
 
     let target = bin_dir.join(bin_name("gallery-dl"));
+    let temp_path = bin_dir.join(".gallery-dl_download.tmp");
 
     #[cfg(target_os = "windows")]
     let url = "https://github.com/gdl-org/builds/releases/latest/download/gallery-dl_windows.exe";
@@ -1007,42 +1189,28 @@ pub async fn download_gallerydl() -> anyhow::Result<PathBuf> {
     #[cfg(not(any(target_os = "windows", target_os = "linux", target_os = "macos")))]
     return Err(anyhow!("gallery-dl nao tem binario para este sistema"));
 
-    let client = crate::core::http_client::apply_global_proxy(reqwest::Client::builder())
-        .timeout(std::time::Duration::from_secs(180))
-        .build()?;
-
-    let response = client.get(url).send().await?;
-    if !response.status().is_success() {
-        return Err(anyhow!(
-            "Failed to download gallery-dl: HTTP {}",
-            response.status()
-        ));
-    }
-
-    let bytes = response.bytes().await?;
-    if bytes.len() < 1_000_000 {
-        return Err(anyhow!(
-            "Downloaded gallery-dl file is too small ({}B) — likely an error page",
-            bytes.len()
-        ));
-    }
-
-    let temp_path = bin_dir.join(".gallery-dl_download.tmp");
-    let data = bytes.to_vec();
-    let temp_clone = temp_path.clone();
-    tokio::task::spawn_blocking(move || -> anyhow::Result<()> {
-        std::fs::write(&temp_clone, &data)?;
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            let mut perm = std::fs::metadata(&temp_clone)?.permissions();
-            perm.set_mode(0o755);
-            std::fs::set_permissions(&temp_clone, perm)?;
+    let client = binary_download_client(GALLERYDL_TOTAL_TIMEOUT_SECS)?;
+    match download_file_with_retries(&client, url, &temp_path, "gallery-dl", 1_000_000, None).await
+    {
+        Ok(()) => {}
+        Err(download_error) => {
+            let Some(bundled) = bundled_gallerydl() else {
+                return Err(download_error);
+            };
+            tracing::warn!(
+                "[gallery-dl] download failed, using the copy shipped with the app: {:#}",
+                download_error
+            );
+            std::fs::copy(&bundled, &temp_path)
+                .map_err(|e| anyhow!("Could not copy the bundled gallery-dl into place: {}", e))?;
         }
-        Ok(())
-    })
-    .await
-    .map_err(|e| anyhow!("spawn_blocking failed: {}", e))??;
+    }
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&temp_path, std::fs::Permissions::from_mode(0o755))?;
+    }
 
     replace_managed_binary(&temp_path, &target)?;
 
@@ -1118,21 +1286,11 @@ async fn download_aria2c() -> anyhow::Result<PathBuf> {
 
     let url = "https://github.com/aria2/aria2/releases/download/release-1.37.0/aria2-1.37.0-win-64bit-build1.zip";
 
-    let client = crate::core::http_client::apply_global_proxy(reqwest::Client::builder())
-        .timeout(std::time::Duration::from_secs(120))
-        .build()?;
-
-    let response = client.get(url).send().await?;
-    if !response.status().is_success() {
-        return Err(anyhow!(
-            "Failed to download aria2c: HTTP {}",
-            response.status()
-        ));
-    }
-
-    let bytes = response.bytes().await?;
-
-    let data = bytes.to_vec();
+    let client = binary_download_client(900)?;
+    let archive_tmp = bin_dir.join(format!("{}.download", aria2c_name));
+    download_file_with_retries(&client, url, &archive_tmp, "aria2c", 100_000, None).await?;
+    let data = tokio::fs::read(&archive_tmp).await?;
+    let _ = tokio::fs::remove_file(&archive_tmp).await;
     let bin_dir_clone = bin_dir.clone();
     let aria2c_name_clone = aria2c_name.clone();
 

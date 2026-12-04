@@ -304,3 +304,4 @@ skills-lock.json
 /scratch/
 /.scratch/
 
+src-tauri/bundled/*.exe

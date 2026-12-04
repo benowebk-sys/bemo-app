@@ -309,6 +309,14 @@ pub fn run() {
             None,
         ))
         .setup(|app| {
+            // gallery-dl que o instalador traz (CI copia para resources/bundled).
+            // Registra a pasta no bemo-core e copia na primeira execucao, para o
+            // app funcionar sem rede. Sem o arquivo, nada acontece.
+            if let Ok(resources) = app.path().resource_dir() {
+                bemo_core::core::dependencies::set_bundled_dir(resources.join("bundled"));
+            }
+            bemo_core::core::dependencies::seed_bundled_gallerydl();
+
             // A janela principal e criada aqui, e nao pelo `tauri.conf.json`
             // (`"create": false`), porque so daqui da para passar
             // `.data_directory(...)` ao WebView2. O Tauri resolve esse caminho

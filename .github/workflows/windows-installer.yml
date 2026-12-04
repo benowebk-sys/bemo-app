@@ -98,6 +98,33 @@ jobs:
           & (Join-Path $tools 'ffmpeg.exe') -version | Select-Object -First 1
           & $ytdlp --version
 
+      # The app ships the official gallery-dl Windows build, so the first run and
+      # a failed download in the app can still use it. Fetched here, not committed.
+      # Checked for size: a small file is an error page, not the program.
+      - name: Fetch bundled gallery-dl
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:GITHUB_WORKSPACE 'src-tauri/bundled'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $dest = Join-Path $dir 'gallery-dl.exe'
+          $url = 'https://github.com/gdl-org/builds/releases/latest/download/gallery-dl_windows.exe'
+          $ok = $false
+          for ($attempt = 1; $attempt -le 3 -and -not $ok; $attempt++) {
+            try {
+              Invoke-WebRequest -Uri $url -OutFile $dest -UseBasicParsing
+              $ok = $true
+            } catch {
+              Write-Host "Attempt $attempt failed: $($_.Exception.Message)"
+              Start-Sleep -Seconds (5 * $attempt)
+            }
+          }
+          if (-not $ok) { throw 'Could not download gallery-dl_windows.exe' }
+          $size = (Get-Item $dest).Length
+          if ($size -lt 1MB) { throw "gallery-dl.exe is too small ($size bytes)" }
+          Write-Host ("gallery-dl.exe bundled: {0:N1} MB" -f ($size / 1MB))
+          & $dest --version
+
       - name: Build Windows NSIS installer
         run: pnpm tauri build --bundles nsis
 
@@ -143,6 +170,10 @@ jobs:
           $line = 'Installed folder: {0:N1} MB; tools the app downloads on first run: {1:N1} MB; estimated total after first run: {2:N1} MB' -f ($installBytes / 1MB), ($toolBytes / 1MB), (($installBytes + $toolBytes) / 1MB)
           Write-Host $line
           Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $line
+
+          $gdl = Get-ChildItem $install -Recurse -File | Where-Object { $_.Name -eq 'gallery-dl.exe' } | Select-Object -First 1
+          if (-not $gdl) { throw 'gallery-dl.exe is missing from the installed app' }
+          Write-Host "Bundled gallery-dl found at $($gdl.FullName)"
 
           $uninstaller = Join-Path $install 'uninstall.exe'
           if (Test-Path $uninstaller) {

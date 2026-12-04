@@ -1973,31 +1973,14 @@ async fn download_ytdlp_asset(asset: &str, target: PathBuf) -> anyhow::Result<Pa
     let download_url = format!("{}/{}", base, asset);
     let sums_url = format!("{}/SHA2-256SUMS", base);
 
-    let client = crate::core::http_client::apply_global_proxy(reqwest::Client::builder())
-        .timeout(std::time::Duration::from_secs(120))
-        .build()?;
-
-    let response = client.get(&download_url).send().await?;
-
-    if !response.status().is_success() {
-        return Err(anyhow!(
-            "Failed to download yt-dlp: HTTP {}",
-            response.status()
-        ));
-    }
-
-    let bytes = response.bytes().await?;
+    let client = crate::core::dependencies::binary_download_client(1_800)?;
 
     // Verify against the release's published checksums. Fail closed on a
-    // mismatch; fail open only when the sums file itself can't be fetched, so
-    // a transient GitHub hiccup doesn't block downloads entirely.
-    // Fail-closed. O yt-dlp publica `SHA2-256SUMS` em toda release; não
-    // conseguir buscá-lo é indistinguível de alguém suprimindo a verificação,
-    // então o binário é descartado em vez de instalado sem conferência.
+    // mismatch, and also when the sums file can't be fetched: yt-dlp publishes
+    // `SHA2-256SUMS` on every release, so a missing file is not a safe default.
     let expected = integrity::expected_from_sums_url(&client, &sums_url, asset)
         .await
         .map_err(|e| anyhow!("yt-dlp: verificacao de integridade impossivel — {}", e))?;
-    integrity::verify_sha256(&bytes, &expected, &format!("yt-dlp ({:?})", channel))?;
 
     let temp = target.with_file_name(format!(
         "{}.new",
@@ -2006,10 +1989,15 @@ async fn download_ytdlp_asset(asset: &str, target: PathBuf) -> anyhow::Result<Pa
             .and_then(|n| n.to_str())
             .unwrap_or("yt-dlp")
     ));
-    let temp_clone = temp.clone();
-    tokio::task::spawn_blocking(move || std::fs::write(&temp_clone, &bytes))
-        .await
-        .map_err(|e| anyhow!("spawn_blocking failed: {}", e))??;
+    crate::core::dependencies::download_file_with_retries(
+        &client,
+        &download_url,
+        &temp,
+        &format!("yt-dlp ({:?})", channel),
+        1_000_000,
+        Some(expected.as_str()),
+    )
+    .await?;
 
     crate::core::dependencies::replace_managed_binary(&temp, &target)?;
 

@@ -38,6 +38,10 @@ pnpm check:fmt         # rustfmt check
 
 The Store lists plugins from a bundled snapshot (`src-tauri/store/registry.json`). The registry address is set in one constant, `STORE_REGISTRY_URL`, in `src-tauri/src/commands/plugins.rs`.
 
+## Third-party software
+
+- gallery-dl, licensed under GPL-2.0 (https://github.com/mikf/gallery-dl). The Windows installer carries the official `gallery-dl_windows.exe` build from https://github.com/gdl-org/builds as a fallback. The app uses it when the download of the latest version fails. The file is fetched by the installer workflow at build time and is not stored in the repository.
+
 ## Project layout
 
 - `src/` - SvelteKit frontend and translations (`src/lib/i18n`)
