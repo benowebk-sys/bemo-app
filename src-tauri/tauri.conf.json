@@ -54,10 +54,20 @@
           "bemodownloader"
         ]
       }
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhDRENFNzM4Q0QyOUMxNDEKUldSQndTbk5PT2ZjakFHbEJ6Uk9UOFdSUHV5Zm5EZWplcmpLUzcvelU1VmpvTmxvL2xtNzg5ZysK",
+      "endpoints": [
+        "https://github.com/benowebk-sys/bemo-app/releases/download/bemo-v0.1.0-test/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": [
       "nsis"
     ],
@@ -80,7 +90,8 @@
         "installerIcon": "icons/icon.ico",
         "uninstallerIcon": "icons/icon.ico",
         "languages": ["English", "Arabic"],
-        "displayLanguageSelector": true
+        "displayLanguageSelector": true,
+        "installMode": "currentUser"
       }
     }
   }

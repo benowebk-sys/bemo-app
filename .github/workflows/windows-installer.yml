@@ -4,7 +4,8 @@ name: Windows installer
 # and ffmpeg are downloaded by the app on first run (ffmpeg from the release pinned
 # in dependencies.rs and checked by SHA-256; yt-dlp checked against its SHA2-256SUMS).
 # This workflow verifies that pinned download and measures the sizes.
-# No updater artifacts and no signing keys are used here.
+# The build also signs updater artifacts with the updater key (repository secrets),
+# and the publish step writes latest.json so installed apps can update in place.
 
 on:
   workflow_dispatch:
@@ -125,7 +126,12 @@ jobs:
           Write-Host ("gallery-dl.exe bundled: {0:N1} MB" -f ($size / 1MB))
           & $dest --version
 
+      # Signs the installer for in-app updates. The private key and its password
+      # live only in repository secrets; they are never printed.
       - name: Build Windows NSIS installer
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: pnpm tauri build --bundles nsis
 
       - name: Report installer size
@@ -207,4 +213,28 @@ jobs:
           }
           gh release upload $tag $asset --repo $env:GITHUB_REPOSITORY --clobber
           if ($LASTEXITCODE -ne 0) { throw 'Could not upload the installer to the test release' }
-          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "Test release: $tag (installer attached)"
+
+          # latest.json is what installed apps read. It is uploaded only after the
+          # installer it points to, so an app never sees a version without its file.
+          $sigFile = Get-ChildItem 'src-tauri/target/release/bundle/nsis' -Filter '*-setup.exe.sig' | Select-Object -First 1
+          if (-not $sigFile) { throw 'No updater signature was produced' }
+          $signature = (Get-Content -Raw -Path $sigFile.FullName).Trim()
+          $conf = Get-Content -Raw -Path 'src-tauri/tauri.conf.json' | ConvertFrom-Json
+          $version = $conf.version
+          $pubDate = [DateTime]::UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", [Globalization.CultureInfo]::InvariantCulture)
+          $manifest = [ordered]@{
+            version   = $version
+            notes     = "Bemo Downloader $version"
+            pub_date  = $pubDate
+            platforms = [ordered]@{
+              'windows-x86_64' = [ordered]@{
+                signature = $signature
+                url       = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/Bemo-Downloader-setup.exe"
+              }
+            }
+          }
+          $latest = Join-Path $env:RUNNER_TEMP 'latest.json'
+          [IO.File]::WriteAllText($latest, ($manifest | ConvertTo-Json -Depth 6), [Text.UTF8Encoding]::new($false))
+          gh release upload $tag $latest --repo $env:GITHUB_REPOSITORY --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Could not upload latest.json to the test release' }
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "Test release: $tag (installer and latest.json v$version attached)"

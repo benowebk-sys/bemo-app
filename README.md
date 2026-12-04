@@ -34,6 +34,16 @@ pnpm build             # production frontend build
 pnpm check:fmt         # rustfmt check
 ```
 
+## How to ship an update
+
+Installed copies check for a newer version on startup and from About → Updates. To ship one:
+
+1. Bump the version: `node scripts/bump-version.js patch` (or `minor`), then commit the four version files it changes.
+2. Push to `main`.
+3. Wait for the **Windows installer** workflow to turn green. It signs the installer and publishes it with `latest.json` to the test release `bemo-v0.1.0-test`. Installed apps then offer the update.
+
+The signing key lives in the repository secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Keep the private key out of the repository. If it is lost, the public key in `src-tauri/tauri.conf.json` must be replaced, and every installed copy must be reinstalled by hand once.
+
 ## Store
 
 The Store lists plugins from a bundled snapshot (`src-tauri/store/registry.json`). The registry address is set in one constant, `STORE_REGISTRY_URL`, in `src-tauri/src/commands/plugins.rs`.

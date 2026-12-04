@@ -4956,7 +4956,22 @@
     "credit": "Made with love by Belal Mohamed",
     "developer_label": "Developer",
     "email_label": "Email",
-    "notices_title": "Third-party notices"
+    "notices_title": "Third-party notices",
+    "update_title": "Updates",
+    "update_check_button": "Check for updates",
+    "update_checking": "Checking for updates…",
+    "update_up_to_date": "You have the latest version.",
+    "update_available": "Version {{version}} is available.",
+    "update_download_button": "Download update",
+    "update_downloading": "Downloading… {{percent}}%",
+    "update_downloading_plain": "Downloading…",
+    "update_ready": "The update is downloaded. Install it now and Bemo will restart.",
+    "update_install_button": "Install and restart",
+    "update_installing": "Installing…",
+    "update_error_check": "Could not check for updates. Check your connection and try again.",
+    "update_error_download": "The update could not be downloaded. Try again.",
+    "update_error_install": "The update could not be installed. Try again.",
+    "update_toast": "Version {{version}} is ready. Open About to update."
   },
   "store": {
     "title": "Store",

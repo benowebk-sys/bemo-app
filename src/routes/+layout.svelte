@@ -9,6 +9,7 @@
   import { listen } from "@tauri-apps/api/event";
   import { initDownloadListener } from "$lib/stores/download-listener";
   import { getCounts } from "$lib/stores/download-store.svelte";
+  import { scheduleStartupUpdateCheck } from "$lib/stores/updater-store.svelte";
   import { getSettings, loadSettings } from "$lib/stores/settings-store.svelte";
   import { queueExternalPrefill, type ExternalUrlEvent } from "$lib/stores/external-url-store.svelte";
   import Toast from "$components/toast/Toast.svelte";
@@ -102,6 +103,8 @@
 
   onMount(() => {
     initDownloadListener();
+    // Non-blocking: looks for a newer signed release a few seconds after launch.
+    scheduleStartupUpdateCheck();
     // If `get_settings` failed while the shell was booting, Settings spins forever.
     // Retry a few times instead of leaving the app half-configured until the next restart.
     if (!getSettings()) {

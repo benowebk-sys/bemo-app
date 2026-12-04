@@ -3,6 +3,14 @@
     import BemoBrand from "$components/brand/BemoBrand.svelte";
     import { getVersion } from "@tauri-apps/api/app";
     import { BUILD_INFO } from "$lib/build-info";
+    import {
+        getUpdateState,
+        checkForUpdates,
+        downloadUpdate,
+        installUpdate,
+        isUpdateBusy,
+        updateProgressPercent,
+    } from "$lib/stores/updater-store.svelte";
 
     let version = $state("");
 
@@ -15,6 +23,9 @@
             .filter((part) => part && part !== "unknown")
             .join(" · ")
     );
+
+    const update = getUpdateState();
+    const updatePercent = $derived(updateProgressPercent());
 
     const cards = [
         { href: "/about/terms", titleKey: "about.card_terms_title", descKey: "about.card_terms_desc" },
@@ -62,6 +73,41 @@
             <dt>{$t("about.email_label")}</dt>
             <dd><a href="mailto:belalmohamedyousry@gmail.com">belalmohamedyousry@gmail.com</a></dd>
         </dl>
+    </section>
+
+    <section class="about-updates" aria-labelledby="about-updates-title">
+        <h2 id="about-updates-title" class="about-notices-title">{$t("about.update_title")}</h2>
+        <p class="about-update-status" role="status" aria-live="polite">
+            {#if update.phase === "checking"}
+                {$t("about.update_checking")}
+            {:else if update.phase === "up-to-date"}
+                {$t("about.update_up_to_date")}
+            {:else if update.phase === "available"}
+                {$t("about.update_available", { version: update.version ?? "" })}
+            {:else if update.phase === "downloading"}
+                {updatePercent > 0 ? $t("about.update_downloading", { percent: updatePercent }) : $t("about.update_downloading_plain")}
+            {:else if update.phase === "ready"}
+                {$t("about.update_ready")}
+            {:else if update.phase === "installing"}
+                {$t("about.update_installing")}
+            {:else if update.phase === "error" && update.errorKey}
+                {$t(update.errorKey)}
+            {/if}
+        </p>
+        {#if update.phase === "downloading"}
+            <div class="progress" role="progressbar" aria-label={$t("about.update_title")} aria-valuemin="0" aria-valuemax="100" aria-valuenow={updatePercent}>
+                <div class="progress-fill" style="width: {updatePercent}%"></div>
+            </div>
+        {/if}
+        <div class="about-update-actions">
+            {#if update.phase === "available"}
+                <button type="button" class="button" onclick={() => downloadUpdate()}>{$t("about.update_download_button")}</button>
+            {:else if update.phase === "ready"}
+                <button type="button" class="button" onclick={() => installUpdate()}>{$t("about.update_install_button")}</button>
+            {:else}
+                <button type="button" class="button" onclick={() => checkForUpdates()} disabled={isUpdateBusy()}>{$t("about.update_check_button")}</button>
+            {/if}
+        </div>
     </section>
 
     <section class="about-notices" aria-labelledby="about-notices-title">
@@ -172,7 +218,8 @@
         overflow-wrap: anywhere;
     }
 
-    .about-notices {
+    .about-notices,
+    .about-updates {
         display: flex;
         flex-direction: column;
         gap: var(--space-3);
@@ -180,6 +227,18 @@
         background: var(--surface);
         border-radius: var(--radius-lg);
         box-shadow: inset 0 0 0 var(--hairline) var(--content-border);
+    }
+
+    .about-update-status {
+        margin: 0;
+        font-size: var(--text-base);
+        line-height: var(--leading-base);
+    }
+
+    .about-update-actions {
+        display: flex;
+        gap: var(--space-3);
+        flex-wrap: wrap;
     }
 
     .about-notices-title {

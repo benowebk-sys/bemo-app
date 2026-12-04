@@ -4956,7 +4956,22 @@
     "credit": "صُنع بحب بواسطة بلال محمد",
     "developer_label": "المطوّر",
     "email_label": "البريد الإلكتروني",
-    "notices_title": "إشعارات الأطراف الثالثة"
+    "notices_title": "إشعارات الأطراف الثالثة",
+    "update_title": "التحديثات",
+    "update_check_button": "تحقّق من وجود تحديثات",
+    "update_checking": "جارٍ البحث عن تحديثات…",
+    "update_up_to_date": "أنت على أحدث إصدار.",
+    "update_available": "الإصدار {{version}} متاح.",
+    "update_download_button": "تنزيل التحديث",
+    "update_downloading": "جارٍ التنزيل… {{percent}}%",
+    "update_downloading_plain": "جارٍ التنزيل…",
+    "update_ready": "تم تنزيل التحديث. ثبّته الآن وسيعيد Bemo التشغيل.",
+    "update_install_button": "تثبيت وإعادة التشغيل",
+    "update_installing": "جارٍ التثبيت…",
+    "update_error_check": "تعذّر التحقق من التحديثات. تحقّق من اتصالك وحاول مرة أخرى.",
+    "update_error_download": "تعذّر تنزيل التحديث. حاول مرة أخرى.",
+    "update_error_install": "تعذّر تثبيت التحديث. حاول مرة أخرى.",
+    "update_toast": "الإصدار {{version}} جاهز. افتح نبذة للتحديث."
   },
   "store": {
     "title": "المتجر",
