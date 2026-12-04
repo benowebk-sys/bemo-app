@@ -57,6 +57,32 @@
   let unlisten: (() => void) | null = null;
 
   const tracks = $derived(scanResult?.tracks ?? []);
+
+  // Cover thumbnails for the track list, loaded one by one. "" means the file has no readable cover.
+  let coverThumbs = $state<Record<string, string>>({});
+  $effect(() => {
+    const pending = tracks
+      .slice(0, 200)
+      .filter((tr) => tr.cover.count > 0 && !(tr.path in coverThumbs))
+      .map((tr) => tr.path);
+    if (pending.length === 0) return;
+    let cancelled = false;
+    (async () => {
+      for (const path of pending) {
+        if (cancelled) return;
+        let url = "";
+        try {
+          url = (await invoke<string | null>("tool_audio_tag_cover", { path })) ?? "";
+        } catch {
+          url = "";
+        }
+        if (!cancelled) coverThumbs[path] = url;
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  });
   const issueCodes = $derived(Object.entries(scanResult?.issue_counts ?? {}).sort((a, b) => b[1] - a[1]));
   const previewChanges = $derived((preview?.files ?? []).filter((f) => f.diffs.length || f.cover || f.error));
 
@@ -204,6 +230,13 @@
       <div class="group">
         {#each tracks.slice(0, 200) as tr (tr.path)}
           <div class="group-row">
+            {#if tr.cover.count}
+              <div class="track-thumb">
+                {#if coverThumbs[tr.path]}
+                  <img src={coverThumbs[tr.path]} alt="" width="40" height="40" />
+                {/if}
+              </div>
+            {/if}
             <div class="group-row-content">
               <div class="group-row-title">{tr.tags.title || baseName(tr.path)}</div>
               <div class="group-row-sub">
@@ -323,6 +356,22 @@
 </div>
 
 <style>
+  .track-thumb {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--fill-2);
+  }
+
+  .track-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
   .tool { display: flex; flex-direction: column; gap: var(--space-5); }
   .dim { color: var(--text-dim); font-weight: 400; }
   .mono { font-family: var(--font-mono); font-size: var(--text-xs); overflow-wrap: anywhere; }
