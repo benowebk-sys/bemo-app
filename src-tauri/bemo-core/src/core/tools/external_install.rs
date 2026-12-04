@@ -157,7 +157,11 @@ fn sha256_file(path: &Path) -> anyhow::Result<String> {
         }
         hasher.update(&buf[..n]);
     }
-    Ok(hasher.finalize().iter().map(|b| format!("{:02x}", b)).collect())
+    Ok(hasher
+        .finalize()
+        .iter()
+        .map(|b| format!("{:02x}", b))
+        .collect())
 }
 
 /// Confere tamanho e SHA-256. Qualquer erro de leitura conta como "nao confere".
@@ -229,7 +233,11 @@ fn extract_named(zip_bytes: &[u8], exe: &str) -> anyhow::Result<Vec<u8>> {
 /// Roda o instalador como administrador (UAC) e espera o fim, com limite de tempo.
 async fn run_elevated(program: &str, args: &[String], timeout_secs: u64) -> anyhow::Result<()> {
     let quote = |s: &str| format!("'{}'", s.replace('\'', "''"));
-    let arg_list = args.iter().map(|a| quote(a.as_str())).collect::<Vec<_>>().join(",");
+    let arg_list = args
+        .iter()
+        .map(|a| quote(a.as_str()))
+        .collect::<Vec<_>>()
+        .join(",");
     let script = format!(
         "$ErrorActionPreference='Stop'; $p = Start-Process -FilePath {} -ArgumentList {} -Verb RunAs -Wait -PassThru; exit $p.ExitCode",
         quote(program),
@@ -250,7 +258,10 @@ async fn run_elevated(program: &str, args: &[String], timeout_secs: u64) -> anyh
         .await
         .map_err(|_| anyhow!("o instalador passou do tempo limite"))??;
     if !status.success() {
-        bail!("o instalador terminou com erro (codigo {:?})", status.code());
+        bail!(
+            "o instalador terminou com erro (codigo {:?})",
+            status.code()
+        );
     }
     Ok(())
 }
