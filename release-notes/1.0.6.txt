@@ -1,0 +1,1 @@
+Bemo Downloader 1.0.6: Tesseract OCR, LibreOffice, Everything es, fd and KDE Connect can be installed from the app with an Install button, the same way as Whisper and Spicetify. Each download is checked with SHA-256 before it is installed.

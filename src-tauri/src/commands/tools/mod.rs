@@ -11,6 +11,7 @@ pub mod ctf;
 pub mod desktop;
 pub mod documents;
 pub mod downloads;
+pub mod external;
 pub mod files;
 pub mod games;
 pub mod images;

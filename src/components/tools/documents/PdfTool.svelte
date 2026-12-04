@@ -10,6 +10,7 @@
   import { t } from "$lib/i18n";
   import { showToast } from "$lib/stores/toast-store.svelte";
   import { baseName, dirName, errText, fmtBytes, onToolProgress, pct, pickDir, pickFiles, reveal, saveAs, FILTERS, type ToolProgress } from "$lib/tools/rt";
+  import ExternalInstall from "../ExternalInstall.svelte";
 
   let { mode = "merge" }: { mode?: "merge" | "split" | "compress" | "convert" | "ocr" | "sanitize" } = $props();
 
@@ -152,9 +153,11 @@
       {/if}
       {#if mode === "convert" && (convertTo === "docx" || convertTo === "pdf-from-office")}
         <div class="group-row"><div class="group-row-content"><div class="group-row-title">LibreOffice</div><div class="group-row-sub mono">{status?.libreoffice ?? $t("tools.pdf.soffice_missing")}</div></div></div>
+        <div class="group-row"><div class="group-row-content"><ExternalInstall id="libreoffice" onchange={refresh} /></div></div>
       {/if}
       {#if mode === "ocr"}
         <div class="group-row"><div class="group-row-content"><div class="group-row-title">Tesseract</div><div class="group-row-sub">{#if status?.tesseract}{status.tesseract_langs.join(", ")}{:else}{$t("tools.common.not_installed")} · {$t("tools.external.manual_tesseract")} <span class="mono">{$t("tools.pdf.tesseract_hint")}</span>{/if}</div></div></div>
+        <div class="group-row"><div class="group-row-content"><ExternalInstall id="tesseract" onchange={refresh} /></div></div>
       {/if}
     </div>
   </section>

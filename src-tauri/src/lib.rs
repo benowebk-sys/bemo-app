@@ -1042,6 +1042,8 @@ pub fn run() {
             commands::tools::phone::tool_kde_refresh,
             commands::tools::speech::tool_whisper_status,
             commands::tools::speech::tool_whisper_install,
+            commands::tools::external::tool_external_status,
+            commands::tools::external::tool_external_install,
             commands::tools::speech::tool_whisper_model_download,
             commands::tools::speech::tool_whisper_model_remove,
             commands::tools::speech::tool_whisper_transcribe,

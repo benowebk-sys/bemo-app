@@ -5,6 +5,7 @@
   import { t } from "$lib/i18n";
   import { showToast } from "$lib/stores/toast-store.svelte";
   import { errText, pickFile } from "$lib/tools/rt";
+  import ExternalInstall from "../ExternalInstall.svelte";
 
   type Device = { id: string; name: string; reachable: boolean; paired: boolean };
   type Status = { installed: boolean; path: string | null; devices: Device[]; install_hint: string };
@@ -39,6 +40,7 @@
         <div class="group-row-content"><div class="group-row-title">{$t("tools.kde.daemon")}</div><div class="group-row-sub">{#if !status}…{:else if status.installed}<span class="mono">{status.path}</span>{:else}{$t("tools.common.not_installed")} · {$t("tools.external.manual_kdeconnect")} <span class="mono">{status.install_hint}</span>{/if}</div></div>
         <div class="group-row-trailing btn-row"><button class="btn btn-secondary btn-sm" type="button" onclick={async () => { try { await invoke("tool_kde_refresh"); } catch {} await refresh(); }}>{$t("tools.common.refresh")}</button></div>
       </div>
+      <div class="group-row"><div class="group-row-content"><ExternalInstall id="kdeconnect" onchange={refresh} /></div></div>
       {#if status?.installed}
         <div class="group-row">
           <div class="group-row-content"><div class="group-row-title">{$t("tools.kde.device")}</div><div class="group-row-sub">{status.devices.length === 0 ? $t("tools.kde.no_devices") : ""}</div></div>

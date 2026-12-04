@@ -526,7 +526,7 @@ pub async fn find_gs() -> Option<PathBuf> {
     None
 }
 
-async fn find_soffice() -> Option<PathBuf> {
+pub async fn find_soffice() -> Option<PathBuf> {
     if let Some(p) = crate::core::dependencies::find_tool("soffice").await {
         return Some(p);
     }

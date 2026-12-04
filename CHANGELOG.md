@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6
+
+- Tools: Tesseract OCR (with English and Arabic data), LibreOffice, Everything es and fd, and KDE Connect have an Install button in the tool that needs them. Each download is checked against its SHA-256 before anything is installed, and the progress is shown.
+
 ## 1.0.5
 
 - Bemo AI: after a profile card loads, "Choose items" lists the profile's posts as a thumbnail grid (photo or video badge, caption snippet, date). Tick the posts you want, use Select all or Clear, and "Download selected" downloads only those. The Photos and Videos tabs filter the grid. Download all still works as before.

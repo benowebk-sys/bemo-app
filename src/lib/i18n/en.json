@@ -101,9 +101,15 @@
   "tools": {
     "external": {
       "note_github": "Nothing downloads until you press Install. The file comes from GitHub and is checked against its published SHA-256 before it is used.",
-      "manual_tesseract": "The app does not download Tesseract. Install it once with the command below or from the UB Mannheim page on Windows, then reopen this tool.",
-      "manual_es": "The app does not download Everything's command-line tool (es). Install Everything from voidtools.com and turn on its command-line option, or install fd.",
-      "manual_kdeconnect": "The app does not download KDE Connect. Install it on this computer and on your phone, then pair them."
+      "manual_tesseract": "Tesseract installs from the button above. Languages other than English may need extra data files after install.",
+      "manual_es": "The button installs the es command-line tool. The search engine itself is not included: install Everything from voidtools.com and keep it running. Or use fd, which needs nothing else.",
+      "manual_kdeconnect": "The button installs KDE Connect on this computer. Pairing with your phone is still manual: install KDE Connect on the phone and pair the two.",
+      "note_official": "Nothing downloads until you press Install. The file comes from the official site and is checked against a fixed SHA-256 before it is used.",
+      "stage_verify": "Checking the file…",
+      "stage_install": "Installing. This can take a few minutes.",
+      "uac": "Windows may ask for permission to install. Press Yes to continue.",
+      "failed": "The install did not finish. Try again, or follow the manual step below.",
+      "not_windows": "Install from the app works on Windows only."
     },
     "tab": "Tools",
     "working": "Working…",

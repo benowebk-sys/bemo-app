@@ -22,7 +22,7 @@ pub struct KdeStatus {
     pub install_hint: String,
 }
 
-async fn locate() -> Option<PathBuf> {
+pub async fn locate() -> Option<PathBuf> {
     if let Some(p) = crate::core::dependencies::find_tool("kdeconnect-cli").await {
         return Some(p);
     }

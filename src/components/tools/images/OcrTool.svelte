@@ -5,6 +5,7 @@
   import { t } from "$lib/i18n";
   import { showToast } from "$lib/stores/toast-store.svelte";
   import { baseName, errText, pickFiles, FILTERS } from "$lib/tools/rt";
+  import ExternalInstall from "../ExternalInstall.svelte";
 
   type Status = { installed: boolean; path: string | null; version: string | null; languages: string[]; install_hint: string };
   type Result = { path: string; text: string };
@@ -13,6 +14,10 @@
   let langs = $state("por+eng");
   let busy = $state(false);
   let results = $state<Result[]>([]);
+
+  async function reloadStatus() {
+    status = await invoke<Status>("tool_ocr_status");
+  }
 
   onMount(async () => {
     status = await invoke<Status>("tool_ocr_status");
@@ -34,6 +39,7 @@
       <div class="group-row">
         <div class="group-row-content"><div class="group-row-title">Tesseract</div><div class="group-row-sub">{#if !status}…{:else if status.installed}{status.version} · {status.languages.join(", ")}{:else}{$t("tools.common.not_installed")} · {$t("tools.external.manual_tesseract")} <span class="mono">{status.install_hint}</span>{/if}</div></div>
       </div>
+      <div class="group-row"><div class="group-row-content"><ExternalInstall id="tesseract" onchange={reloadStatus} /></div></div>
       <div class="group-row">
         <div class="group-row-content"><div class="group-row-title">{files.length} {$t("tools.common.files")}</div><div class="group-row-sub mono">{files.map(baseName).slice(0, 5).join(", ")}{files.length > 5 ? "…" : ""}</div></div>
         <div class="group-row-trailing btn-row">{#if files.length}<button class="btn btn-ghost btn-sm" type="button" onclick={() => (files = [])}>×</button>{/if}<button class="btn btn-secondary btn-sm" type="button" onclick={async () => { files = [...files, ...(await pickFiles(FILTERS.images))]; }}>{$t("tools.common.add")}</button></div>

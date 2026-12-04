@@ -18,6 +18,7 @@ pub mod dub;
 pub mod dupes;
 pub mod edge_tts;
 pub mod exif;
+pub mod external_install;
 pub mod file_search;
 pub mod gallery;
 pub mod games;

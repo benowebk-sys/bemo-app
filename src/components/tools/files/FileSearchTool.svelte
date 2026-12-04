@@ -5,6 +5,7 @@
   import { t } from "$lib/i18n";
   import { showToast } from "$lib/stores/toast-store.svelte";
   import { baseName, dirName, errText, fmtBytes, openPath, pickDir, reveal } from "$lib/tools/rt";
+  import ExternalInstall from "../ExternalInstall.svelte";
 
   type Backend = { name: string; available: boolean; path: string | null; install_hint: string };
   type Hit = { path: string; size: number | null; is_dir: boolean };
@@ -15,7 +16,9 @@
   let busy = $state(false);
   let timer: ReturnType<typeof setTimeout> | null = null;
 
-  onMount(async () => { backend = await invoke<Backend>("tool_file_search_backend"); });
+  async function reloadBackend() { backend = await invoke<Backend>("tool_file_search_backend"); }
+
+  onMount(reloadBackend);
 
   async function search() {
     if (!query.trim()) { hits = []; return; }
@@ -36,6 +39,7 @@
           {#if folder}<button class="btn btn-ghost btn-sm" type="button" onclick={() => { folder = ""; search(); }}>×</button>{/if}
         </div>
       </div>
+      <div class="group-row"><div class="group-row-content"><ExternalInstall id="es" onchange={reloadBackend} /> <ExternalInstall id="fd" onchange={reloadBackend} /></div></div>
       <div class="group-row"><div class="group-row-sub">{#if backend}{backend.name} {#if backend.available}<span class="tag tag-success">ok</span>{:else}<span class="tag tag-warning">{$t("tools.common.not_installed")}</span> <span class="mono">{backend.install_hint}</span> · {$t("tools.external.manual_es")}{/if}{/if} · {hits.length} {$t("tools.fsearch.results")}{#if busy} …{/if}</div></div>
     </div>
   </section>
