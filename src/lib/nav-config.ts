@@ -24,7 +24,7 @@ export function pluginIconForRoute(route: string): string {
   if (route.startsWith("/courses")) return "courses";
   if (route.startsWith("/convert")) return "convert";
   if (route.startsWith("/telegram")) return "telegram";
-  if (route.includes("/library")) return "library";
-  if (route.startsWith("/misc")) return "misc";
+  if (route.includes("/library")) return "study";
+  if (route.startsWith("/misc")) return "utilities";
   return "plugin";
 }

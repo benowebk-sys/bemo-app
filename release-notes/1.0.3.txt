@@ -1,0 +1,1 @@
+Bemo Downloader 1.0.3: the Study and Utilities menu entries show the boy mascot icon like the other entries.

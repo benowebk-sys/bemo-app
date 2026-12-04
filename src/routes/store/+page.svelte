@@ -68,6 +68,8 @@
     if (norm === "convert" || norm.includes("convert")) return "convert";
     if (norm === "courses" || norm.includes("course")) return "courses";
     if (norm === "telegram" || norm.includes("telegram")) return "telegram";
+    if (norm === "study" || norm.includes("study")) return "study";
+    if (norm === "misc" || norm.includes("misc")) return "utilities";
     return id;
   }
 

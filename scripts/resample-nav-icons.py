@@ -13,7 +13,7 @@ from PIL import Image
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAV_DIR = os.path.join(ROOT_DIR, "static", "icons", "nav")
 
-SVG_ICONS = ["home", "downloads", "tools", "nami", "marketplace", "settings", "convert", "courses"]
+SVG_ICONS = ["home", "downloads", "tools", "nami", "marketplace", "settings", "convert", "courses", "study", "utilities"]
 PNG_SOURCES = {
     "about": os.path.join(ROOT_DIR, "static", "icons", "about-64.png"),
     "telegram": os.path.join(ROOT_DIR, "static", "mascot", "idle.png"),

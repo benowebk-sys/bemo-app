@@ -20,6 +20,8 @@
     convert: "convert",
     courses: "courses",
     telegram: "telegram",
+    study: "study",
+    utilities: "utilities",
   };
 
   const TILES: Record<string, { glyph: string; from: string; to: string }> = {

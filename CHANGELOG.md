@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Navigation: the Study and Utilities entries show the boy mascot icon like the other entries, instead of a grey tile.
+
 ## 1.0.2
 
 - Store: plugins that have a download source show an update check and an Update button when a newer release exists.
