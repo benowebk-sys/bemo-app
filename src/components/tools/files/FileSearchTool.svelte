@@ -36,7 +36,7 @@
           {#if folder}<button class="btn btn-ghost btn-sm" type="button" onclick={() => { folder = ""; search(); }}>×</button>{/if}
         </div>
       </div>
-      <div class="group-row"><div class="group-row-sub">{#if backend}{backend.name} {#if backend.available}<span class="tag tag-success">ok</span>{:else}<span class="tag tag-warning">{$t("tools.common.not_installed")}</span> <span class="mono">{backend.install_hint}</span>{/if}{/if} · {hits.length} {$t("tools.fsearch.results")}{#if busy} …{/if}</div></div>
+      <div class="group-row"><div class="group-row-sub">{#if backend}{backend.name} {#if backend.available}<span class="tag tag-success">ok</span>{:else}<span class="tag tag-warning">{$t("tools.common.not_installed")}</span> <span class="mono">{backend.install_hint}</span> · {$t("tools.external.manual_es")}{/if}{/if} · {hits.length} {$t("tools.fsearch.results")}{#if busy} …{/if}</div></div>
     </div>
   </section>
   {#if hits.length}

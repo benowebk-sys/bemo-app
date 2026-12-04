@@ -36,7 +36,7 @@
     <span class="group-label">KDE Connect</span>
     <div class="group">
       <div class="group-row">
-        <div class="group-row-content"><div class="group-row-title">{$t("tools.kde.daemon")}</div><div class="group-row-sub">{#if !status}…{:else if status.installed}<span class="mono">{status.path}</span>{:else}{$t("tools.common.not_installed")} · <span class="mono">{status.install_hint}</span>{/if}</div></div>
+        <div class="group-row-content"><div class="group-row-title">{$t("tools.kde.daemon")}</div><div class="group-row-sub">{#if !status}…{:else if status.installed}<span class="mono">{status.path}</span>{:else}{$t("tools.common.not_installed")} · {$t("tools.external.manual_kdeconnect")} <span class="mono">{status.install_hint}</span>{/if}</div></div>
         <div class="group-row-trailing btn-row"><button class="btn btn-secondary btn-sm" type="button" onclick={async () => { try { await invoke("tool_kde_refresh"); } catch {} await refresh(); }}>{$t("tools.common.refresh")}</button></div>
       </div>
       {#if status?.installed}

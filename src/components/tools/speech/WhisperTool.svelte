@@ -102,7 +102,7 @@
             {#if !status}…{:else if status.installed}
               {status.version ?? "?"} · {status.source} · <span class="mono">{status.path}</span>
             {:else}
-              {$t("tools.common.not_installed")}{#if status.install_hint} · <span class="mono">{status.install_hint}</span>{/if}
+              {$t("tools.common.not_installed")}{#if status.can_install} · {$t("tools.external.note_github")}{/if}{#if status.install_hint} · <span class="mono">{status.install_hint}</span>{/if}
             {/if}
           </div>
           {#if progress["whisper-cli"] && busy === "install"}

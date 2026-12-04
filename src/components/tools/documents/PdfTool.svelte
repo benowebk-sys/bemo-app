@@ -154,7 +154,7 @@
         <div class="group-row"><div class="group-row-content"><div class="group-row-title">LibreOffice</div><div class="group-row-sub mono">{status?.libreoffice ?? $t("tools.pdf.soffice_missing")}</div></div></div>
       {/if}
       {#if mode === "ocr"}
-        <div class="group-row"><div class="group-row-content"><div class="group-row-title">Tesseract</div><div class="group-row-sub">{#if status?.tesseract}{status.tesseract_langs.join(", ")}{:else}{$t("tools.common.not_installed")} · <span class="mono">{$t("tools.pdf.tesseract_hint")}</span>{/if}</div></div></div>
+        <div class="group-row"><div class="group-row-content"><div class="group-row-title">Tesseract</div><div class="group-row-sub">{#if status?.tesseract}{status.tesseract_langs.join(", ")}{:else}{$t("tools.common.not_installed")} · {$t("tools.external.manual_tesseract")} <span class="mono">{$t("tools.pdf.tesseract_hint")}</span>{/if}</div></div></div>
       {/if}
     </div>
   </section>

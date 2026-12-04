@@ -32,7 +32,7 @@
   <section>
     <div class="group">
       <div class="group-row">
-        <div class="group-row-content"><div class="group-row-title">Tesseract</div><div class="group-row-sub">{#if !status}…{:else if status.installed}{status.version} · {status.languages.join(", ")}{:else}{$t("tools.common.not_installed")} · <span class="mono">{status.install_hint}</span>{/if}</div></div>
+        <div class="group-row-content"><div class="group-row-title">Tesseract</div><div class="group-row-sub">{#if !status}…{:else if status.installed}{status.version} · {status.languages.join(", ")}{:else}{$t("tools.common.not_installed")} · {$t("tools.external.manual_tesseract")} <span class="mono">{status.install_hint}</span>{/if}</div></div>
       </div>
       <div class="group-row">
         <div class="group-row-content"><div class="group-row-title">{files.length} {$t("tools.common.files")}</div><div class="group-row-sub mono">{files.map(baseName).slice(0, 5).join(", ")}{files.length > 5 ? "…" : ""}</div></div>

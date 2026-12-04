@@ -99,6 +99,12 @@
     "value_first": "Your first download takes about a minute. Private content only needs your browser cookies."
   },
   "tools": {
+    "external": {
+      "note_github": "Nothing downloads until you press Install. The file comes from GitHub and is checked against its published SHA-256 before it is used.",
+      "manual_tesseract": "The app does not download Tesseract. Install it once with the command below or from the UB Mannheim page on Windows, then reopen this tool.",
+      "manual_es": "The app does not download Everything's command-line tool (es). Install Everything from voidtools.com and turn on its command-line option, or install fd.",
+      "manual_kdeconnect": "The app does not download KDE Connect. Install it on this computer and on your phone, then pair them."
+    },
     "tab": "Tools",
     "working": "Working…",
     "url_placeholder": "Paste a video URL",

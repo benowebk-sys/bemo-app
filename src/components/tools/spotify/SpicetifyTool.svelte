@@ -126,7 +126,7 @@
             {:else if status?.installed}
               v{status.version ?? "?"} · {sourceLabel(status.source)}
             {:else}
-              {$t("tools.spicetify.cli_missing")}
+              {$t("tools.spicetify.cli_missing")} · {$t("tools.external.note_github")}
             {/if}
           </div>
         </div>
