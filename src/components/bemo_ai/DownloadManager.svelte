@@ -19,6 +19,7 @@
     getStatusDetail,
     clearStatus as clearStoreStatus,
     startDownload as startStoreDownload,
+    startSelectedDownload as startStoreSelectedDownload,
     stopDownload as stopStoreDownload,
     getDraft,
     setDraft,
@@ -38,6 +39,8 @@
   import { parseProfileUrl, type ParsedProfile } from '$lib/utils/bemo_ai_parser';
   import { bemoAiStageLabel, bemoAiStatusMessage, type BemoAiTranslate } from '$lib/bemo_ai/i18n';
   import { resolveCreatorMetadata, getCachedCreator } from '$lib/bemo_ai/metadata';
+  import type { SelectedDownloadItem } from '$lib/bemo_ai/choose-items';
+  import ChooseItems from './ChooseItems.svelte';
   import { onMount, onDestroy } from 'svelte';
   import { goto } from '$app/navigation';
   import { t } from '$lib/i18n';
@@ -88,6 +91,7 @@
   let status = $derived(getStatus());
   let statusType = $derived(getStatusType());
   let statusDetail = $derived(getStatusDetail());
+  let chooseOpen = $state(false);
 
   let outputDir = $derived(getOutputDir());
   let cookiesFile = $derived(getCookiesFile());
@@ -337,6 +341,17 @@
     }
   }
 
+  function handleDownloadSelected(items: SelectedDownloadItem[]) {
+    const downloadUrl = currentCreator?.url || url.trim();
+    if (!downloadUrl || items.length === 0 || missingOutputDir || needsCookiesWarning || platformMismatch) {
+      return;
+    }
+    const creatorSnapshot = currentCreator ? { ...currentCreator } : null;
+    void startStoreSelectedDownload(items, outputDir, cookiesFile, creatorSnapshot);
+    showToast('info', $t('librebox.added_to_downloads') || 'Added to downloads');
+    chooseOpen = false;
+  }
+
   async function handleStop() {
     await stopStoreDownload();
   }
@@ -533,6 +548,26 @@
             {/each}
           </div>
         </div>
+
+        <!-- Choose items: pick single posts from the profile and download only those -->
+        {#if contentType === 'all' || contentType === 'photos' || contentType === 'videos'}
+          {#if chooseOpen}
+            {#key currentCreator?.url || url.trim()}
+              <ChooseItems
+                url={currentCreator?.url || url.trim()}
+                {contentType}
+                {cookiesFile}
+                busy={downloading || missingOutputDir || needsCookiesWarning || platformMismatch}
+                onDownload={handleDownloadSelected}
+                onClose={() => (chooseOpen = false)}
+              />
+            {/key}
+          {:else if !downloading}
+            <button type="button" class="choose-open-btn" onclick={() => (chooseOpen = true)}>
+              {$t('bemo_ai.choose_items.open')}
+            </button>
+          {/if}
+        {/if}
 
         <!-- Full-Width Download / Stop Primary Button -->
         {#if downloading}
@@ -949,6 +984,16 @@
   }
 
   /* Full-width orange download button */
+  .choose-open-btn {
+    align-self: flex-start;
+    margin-block-start: 8px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid currentColor;
+    background: transparent;
+    cursor: pointer;
+  }
+
   .download-primary-btn {
     display: inline-flex;
     align-items: center;

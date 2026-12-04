@@ -5881,6 +5881,25 @@
     "decimal_separator": "."
   },
   "bemo_ai": {
+    "choose_items": {
+      "title": "Choose items",
+      "hint": "Pick the posts you want, then download just those.",
+      "open": "Choose items",
+      "back": "Back to all posts",
+      "loading": "Loading posts...",
+      "load_failed": "Could not read this profile's posts. Check that the account is connected, then try again.",
+      "retry": "Try again",
+      "empty": "No posts found in this category.",
+      "selected_count": "{{count}} selected",
+      "select_all": "Select all",
+      "clear": "Clear",
+      "download_selected": "Download selected ({{count}})",
+      "photo": "Photo",
+      "video": "Video",
+      "mixed": "Photos and videos",
+      "no_caption": "No caption",
+      "load_more": "Load more"
+    },
     "page_title": "Bemo AI - Social Media Downloader",
     "sections_aria": "Bemo AI sections",
     "tab_download": "Download",

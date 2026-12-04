@@ -8,6 +8,7 @@ import {
 } from "$lib/api/bemo_ai";
 import { parseProfileUrl } from "$lib/utils/bemo_ai_parser";
 import { dispatchMultiTierDownload } from "$lib/bemo_ai/dispatcher";
+import type { SelectedDownloadItem } from "$lib/bemo_ai/choose-items";
 import {
   registerGenericDownload,
   upsertGenericProgress,
@@ -41,6 +42,8 @@ interface ActiveBemoAiTask {
   stageTotal: number | null;
   lastMessage: string;
   unlisten?: () => void;
+  childDownloadId?: string;
+  stopRequested?: boolean;
 }
 
 let draft = $state<BemoAiDraft>({
@@ -255,13 +258,141 @@ export async function startDownload(
   }
 }
 
+export async function startSelectedDownload(
+  items: SelectedDownloadItem[],
+  outputDir: string,
+  cookiesFile: string,
+  creatorMeta?: CreatorMetaSnapshot | null,
+): Promise<DownloadResult | null> {
+  const cleanOutputDir = outputDir.trim();
+  const cleanCookiesFile = cookiesFile.trim();
+
+  if (items.length === 0 || !cleanOutputDir) {
+    status = "Please choose at least one item";
+    statusType = "error";
+    statusDetail = "";
+    return null;
+  }
+
+  const qId = Date.now() + Math.floor(Math.random() * 1000);
+  const id = String(qId);
+  const currentPlatform = creatorMeta?.platform || parseProfileUrl(items[0].url).platform || "bemo_ai";
+  const currentTitle = creatorMeta?.name
+    ? `${creatorMeta.name} (${creatorMeta.handle}) - ${creatorMeta.platformName || currentPlatform} Selected Items`
+    : `${items[0].url} - Selected Items`;
+
+  registerGenericDownload(
+    qId,
+    currentTitle,
+    currentPlatform,
+    creatorMeta?.avatar || null,
+    creatorMeta?.handle || null,
+    "image",
+  );
+
+  const task: ActiveBemoAiTask = {
+    queueId: qId,
+    downloadId: id,
+    title: currentTitle,
+    platform: currentPlatform,
+    filesDownloaded: 0,
+    stage: null,
+    stageIndex: null,
+    stageTotal: null,
+    lastMessage: "",
+  };
+
+  activeTasks.set(id, task);
+  activeCount = activeTasks.size;
+
+  let total = 0;
+  let failed = 0;
+  let cancelled = false;
+  try {
+    for (const [index, item] of items.entries()) {
+      if (task.stopRequested) {
+        cancelled = true;
+        break;
+      }
+      const childId = `${id}-${index + 1}`;
+      const base = total;
+      const position = `[${index + 1}/${items.length}] `;
+      task.childDownloadId = childId;
+      let unlisten: (() => void) | null = null;
+      try {
+        unlisten = await listenToDownloadProgress(childId, (progressData: DownloadProgress) => {
+          if (typeof progressData.files_downloaded === "number" && progressData.files_downloaded >= 0) {
+            task.filesDownloaded = base + progressData.files_downloaded;
+            latestFilesDownloaded = task.filesDownloaded;
+          }
+          upsertGenericProgress(
+            qId,
+            task.title,
+            task.platform,
+            0,
+            0,
+            0,
+            null,
+            position + (progressData.message || "Archiving selected items..."),
+            null,
+            { fileCount: task.filesDownloaded },
+          );
+        });
+        const result = await runGalleryDlDownload(
+          item.url,
+          cleanOutputDir,
+          cleanCookiesFile || null,
+          item.contentType,
+          childId,
+        );
+        total += result.files_count;
+        if (result.cancelled || task.stopRequested) {
+          cancelled = true;
+          break;
+        }
+        if (!result.success) failed += 1;
+      } catch (error: unknown) {
+        console.error(`Selected item ${index + 1} failed:`, error);
+        failed += 1;
+      } finally {
+        if (unlisten) {
+          try {
+            unlisten();
+          } catch {}
+        }
+        task.childDownloadId = undefined;
+      }
+    }
+
+    if (cancelled) {
+      markGenericComplete(qId, false, "Download cancelled", cleanOutputDir, total);
+      return { success: false, message: "Download cancelled", files_count: total, cancelled: true };
+    }
+    if (failed === 0) {
+      markGenericComplete(qId, true, undefined, cleanOutputDir, total);
+      return { success: true, message: "", files_count: total, cancelled: false };
+    }
+    const failedMessage = `${failed} of ${items.length} items could not be downloaded`;
+    markGenericComplete(qId, false, failedMessage, cleanOutputDir, total);
+    return { success: false, message: failedMessage, files_count: total, cancelled: false };
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error);
+    markGenericComplete(qId, false, msg, cleanOutputDir, total);
+    return null;
+  } finally {
+    activeTasks.delete(id);
+    activeCount = activeTasks.size;
+  }
+}
+
 export async function stopDownload(targetId?: string) {
   if (targetId) {
     const task = activeTasks.get(targetId);
     if (task) {
+      task.stopRequested = true;
       markGenericComplete(task.queueId, false, "Download cancelled");
       try {
-        await cancelDownload(targetId);
+        await cancelDownload(task.childDownloadId ?? targetId);
       } catch (error) {
         console.error(`Failed to cancel download ${targetId}:`, error);
       }
@@ -271,9 +402,10 @@ export async function stopDownload(targetId?: string) {
 
   cancelling = true;
   for (const [id, task] of activeTasks) {
+    task.stopRequested = true;
     markGenericComplete(task.queueId, false, "Download cancelled");
     try {
-      await cancelDownload(id);
+      await cancelDownload(task.childDownloadId ?? id);
     } catch (error) {
       console.error(`Failed to cancel download ${id}:`, error);
     }
