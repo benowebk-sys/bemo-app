@@ -16,6 +16,7 @@
     cached_input_usd: number | null; cache_write_usd: number | null;
     max_input_tokens: number | null; fits_context: boolean | null;
   };
+  type Family = { key: string; label: string; factor: number };
   type Report = {
     chars: number; bytes: number; words: number; lines: number;
     files: FileCount[]; files_read: number; files_skipped: number;
@@ -33,6 +34,7 @@
   let modelQuery = $state("");
   let report = $state<Report | null>(null);
   let busy = $state(false);
+  let families = $state<Family[]>([]);
 
   const has = $derived(text.trim().length > 0 || paths.length > 0);
 
@@ -83,6 +85,27 @@
     }
   }
 
+  async function countOnly() {
+    if (!has) return;
+    busy = true;
+    try {
+      report = await invoke<Report>("tool_tokens_count", {
+        opts: {
+          text,
+          paths,
+          extensions,
+          models: [],
+          output_tokens: 0,
+          calls: 1,
+        },
+      });
+    } catch (e) {
+      showToast("error", errText(e));
+    } finally {
+      busy = false;
+    }
+  }
+
   function k(n: number): string {
     return n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(n);
   }
@@ -94,6 +117,9 @@
   onMount(() => {
     invoke<string[]>("tool_tokens_default_models")
       .then((m) => { if (!models.length) models = m; })
+      .catch(() => {});
+    invoke<Family[]>("tool_tokens_families")
+      .then((f) => { families = f; })
       .catch(() => {});
   });
 </script>
@@ -163,8 +189,28 @@
       </div>
       <div class="group-row">
         <div class="group-row-content"></div>
-        <div class="group-row-trailing"><button class="btn btn-primary" type="button" disabled={busy || !has} onclick={run}>{$t("tools.tokencost.run")}</button></div>
+        <div class="group-row-trailing btn-row">
+          <button class="btn btn-secondary" type="button" disabled={busy || !has} onclick={countOnly}>{$t("tools.tokencost.count_only")}</button>
+          <button class="btn btn-primary" type="button" disabled={busy || !has} onclick={run}>{$t("tools.tokencost.run")}</button>
+        </div>
       </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="group">
+      <div class="group-row">
+        <div class="group-row-content">
+          <div class="group-row-title">{$t("tools.tokencost.families_title")}</div>
+          <div class="group-row-sub">{$t("tools.tokencost.families_sub")}</div>
+        </div>
+      </div>
+      {#each families as f (f.key)}
+        <div class="group-row">
+          <div class="group-row-content"><div class="group-row-sub">{f.label} <span class="mono">{f.key}</span></div></div>
+          <div class="group-row-trailing num dim">{$t("tools.tokencost.factor")} ×{f.factor.toFixed(2)}</div>
+        </div>
+      {/each}
     </div>
   </section>
 

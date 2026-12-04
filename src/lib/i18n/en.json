@@ -3121,6 +3121,10 @@
       "total": "Total $",
       "range": "Range",
       "over_context": "over context",
+      "count_only": "Count only",
+      "families_title": "Tokenizer families",
+      "families_sub": "Each family scales the base estimate by its factor. These are estimates, not exact counts.",
+      "factor": "factor",
       "no_models": "No models to show"
     },
     "atag": {
