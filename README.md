@@ -40,7 +40,8 @@ Installed copies check for a newer version on startup and from About → Updates
 
 1. Bump the version: `node scripts/bump-version.js patch` (or `minor`), then commit the four version files it changes.
 2. Push to `main`.
-3. Wait for the **Windows installer** workflow to turn green. It signs the installer and publishes it with `latest.json` to the test release `bemo-v0.1.0-test`. Installed apps then offer the update.
+3. Wait for the **Windows installer** workflow to turn green. It signs the installer and attaches it with `latest.json` to the test release `bemo-v0.1.0-test` in this repo.
+4. Copy `Bemo-Downloader-setup.exe` and `latest.json` from that release into the public repo `benowebk-sys/bemo-releases` (main branch, same file names, replace the old ones). Installed apps read `latest.json` from there, so the update is offered only after this copy.
 
 The signing key lives in the repository secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Keep the private key out of the repository. If it is lost, the public key in `src-tauri/tauri.conf.json` must be replaced, and every installed copy must be reinstalled by hand once.
 

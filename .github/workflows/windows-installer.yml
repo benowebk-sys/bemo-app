@@ -216,6 +216,9 @@ jobs:
 
           # latest.json is what installed apps read. It is uploaded only after the
           # installer it points to, so an app never sees a version without its file.
+          # Installed apps read the public copy in benowebk-sys/bemo-releases, so the
+          # url below points there. This run cannot write to that repo (its token is
+          # limited to this repo), so the same two files are copied there by hand.
           $sigFile = Get-ChildItem 'src-tauri/target/release/bundle/nsis' -Filter '*-setup.exe.sig' | Select-Object -First 1
           if (-not $sigFile) { throw 'No updater signature was produced' }
           $signature = (Get-Content -Raw -Path $sigFile.FullName).Trim()
@@ -229,7 +232,7 @@ jobs:
             platforms = [ordered]@{
               'windows-x86_64' = [ordered]@{
                 signature = $signature
-                url       = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/Bemo-Downloader-setup.exe"
+                url       = 'https://raw.githubusercontent.com/benowebk-sys/bemo-releases/main/Bemo-Downloader-setup.exe'
               }
             }
           }
