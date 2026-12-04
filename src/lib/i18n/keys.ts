@@ -479,6 +479,7 @@ export type TranslationKeys =
   | 'errors.format_unavailable'
   | 'errors.geo_restricted'
   | 'errors.login_required'
+  | 'errors.merge_failed'
   | 'errors.no_formats'
   | 'errors.output_missing'
   | 'errors.page_access_failed'

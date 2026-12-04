@@ -73,4 +73,11 @@ describe("translateBackendError", () => {
       ),
     ).toBe("weird backend msg: x=1");
   });
+
+  it("maps the merge failure message to its own text, not the DRM text", () => {
+    const msg =
+      "The video and sound could not be joined. The downloaded file may be damaged. Try again, or choose another quality.";
+    expect(translateBackendError(msg, mockT)).toBe("T[errors.merge_failed]");
+    expect(translateBackendError(msg, mockT)).not.toContain("drm_protected");
+  });
 });

@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use anyhow::anyhow;
 use serde::{Deserialize, Serialize};
@@ -634,4 +634,110 @@ fn parse_out_time_us(line: &str) -> Option<u64> {
         return val.trim().parse::<u64>().ok().map(|ms| ms * 1000);
     }
     None
+}
+
+/// True for H.265 / HEVC codec names as ffprobe reports them.
+pub fn is_hevc_codec(codec_name: &str) -> bool {
+    matches!(
+        codec_name.trim().to_ascii_lowercase().as_str(),
+        "hevc" | "h265"
+    )
+}
+
+/// TikTok files can carry HEVC video, which the Windows default player often
+/// plays with sound but no picture. Such a file is re-encoded to H.264 + AAC
+/// in an mp4. Any failure keeps the original file and logs a warning, so the
+/// download itself does not fail here.
+pub async fn ensure_h264_for_playback(path: PathBuf) -> PathBuf {
+    let info = match probe(&path).await {
+        Ok(info) => info,
+        Err(e) => {
+            tracing::warn!("[ffmpeg] could not read the video codec, keeping the file: {e}");
+            return path;
+        }
+    };
+    let has_hevc = info
+        .streams
+        .iter()
+        .any(|s| s.codec_type == "video" && is_hevc_codec(&s.codec_name));
+    if !has_hevc {
+        return path;
+    }
+    match transcode_to_h264_mp4(&path).await {
+        Ok(new_path) => {
+            tracing::info!("[ffmpeg] HEVC video re-encoded to H.264 + AAC for playback");
+            new_path
+        }
+        Err(e) => {
+            tracing::warn!("[ffmpeg] H.264 re-encode failed, keeping the original file: {e}");
+            path
+        }
+    }
+}
+
+async fn transcode_to_h264_mp4(input: &Path) -> anyhow::Result<PathBuf> {
+    let final_path = input.with_extension("mp4");
+    let temp_path = input.with_extension("h264.tmp.mp4");
+    let output = crate::core::process::command("ffmpeg")
+        .args(["-y", "-nostdin", "-v", "error", "-i"])
+        .arg(input)
+        .args([
+            "-map",
+            "0:v:0",
+            "-map",
+            "0:a:0?",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "20",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-movflags",
+            "+faststart",
+        ])
+        .arg(&temp_path)
+        .output()
+        .await
+        .map_err(|e| anyhow!("Failed to run ffmpeg: {}", e))?;
+
+    if !output.status.success() {
+        let _ = std::fs::remove_file(&temp_path);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let last = stderr.lines().last().unwrap_or("").trim().to_string();
+        return Err(anyhow!("ffmpeg returned code {}: {}", output.status, last));
+    }
+
+    if input != final_path {
+        let _ = std::fs::remove_file(input);
+    }
+    std::fs::rename(&temp_path, &final_path)?;
+    Ok(final_path)
+}
+
+#[cfg(test)]
+mod tiktok_codec_tests {
+    use super::*;
+
+    #[test]
+    fn hevc_names_are_recognised_and_h264_is_not() {
+        assert!(is_hevc_codec("hevc"));
+        assert!(is_hevc_codec("HEVC"));
+        assert!(is_hevc_codec(" h265 "));
+        assert!(!is_hevc_codec("h264"));
+        assert!(!is_hevc_codec("aac"));
+        assert!(!is_hevc_codec(""));
+    }
+
+    #[tokio::test]
+    async fn unreadable_file_is_returned_unchanged() {
+        let missing = PathBuf::from("bemo-missing-file-for-test.mp4");
+        let back = ensure_h264_for_playback(missing.clone()).await;
+        assert_eq!(back, missing);
+    }
 }

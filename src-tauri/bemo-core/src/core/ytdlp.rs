@@ -3143,6 +3143,50 @@ pub(crate) fn build_format_selector(
     }
 }
 
+const TIKTOK_H264_FILTER: &str = "[vcodec~='^(avc|h264)']";
+const TIKTOK_NOT_HEVC_FILTER: &str = "[vcodec!~='^(hvc|hev|bytevc|h265)']";
+
+/// TikTok serves H.264 (avc1) and HEVC (bytevc1 / hvc1) versions of the same
+/// video. Plain `bv*` can pick the HEVC one, and the Windows default player
+/// often shows no picture for it. Prefer H.264 streams, then any non-HEVC
+/// stream, and only then the old best-video choice.
+pub(crate) fn build_tiktok_format_selector(
+    quality_height: Option<u32>,
+    ffmpeg_available: bool,
+) -> String {
+    let h = quality_height
+        .filter(|h| *h > 0)
+        .map(|h| format!("[height<={h}]"))
+        .unwrap_or_default();
+    if ffmpeg_available {
+        format!(
+            "bv*{H264}{h}+ba[ext=m4a]/bv*{H264}{h}+ba/bv*{NOT_HEVC}{h}+ba/bv*{h}+ba[ext=m4a]/bv*{h}+ba/b{h}/b",
+            H264 = TIKTOK_H264_FILTER,
+            NOT_HEVC = TIKTOK_NOT_HEVC_FILTER,
+        )
+    } else {
+        format!(
+            "b{H264}{h}/b{NOT_HEVC}{h}/b{h}/b",
+            H264 = TIKTOK_H264_FILTER,
+            NOT_HEVC = TIKTOK_NOT_HEVC_FILTER,
+        )
+    }
+}
+
+/// One combined stream, so nothing has to be merged. Used when merging the
+/// TikTok video and audio fails.
+pub(crate) fn build_tiktok_single_stream_selector(quality_height: Option<u32>) -> String {
+    let h = quality_height
+        .filter(|h| *h > 0)
+        .map(|h| format!("[height<={h}]"))
+        .unwrap_or_default();
+    format!(
+        "b{H264}{h}/b{NOT_HEVC}{h}/b{h}/b",
+        H264 = TIKTOK_H264_FILTER,
+        NOT_HEVC = TIKTOK_NOT_HEVC_FILTER,
+    )
+}
+
 fn build_download_format_args(
     url: &str,
     format_id: Option<&str>,
@@ -3150,6 +3194,20 @@ fn build_download_format_args(
     mode: &str,
     ffmpeg_available: bool,
 ) -> Vec<String> {
+    if format_id.is_none()
+        && mode != "audio"
+        && mode != "mute"
+        && matches!(
+            crate::platforms::Platform::from_url(url),
+            Some(crate::platforms::Platform::TikTok)
+        )
+    {
+        return vec![
+            "-f".to_string(),
+            build_tiktok_format_selector(quality_height, ffmpeg_available),
+        ];
+    }
+
     // Xiaohongshu labels vertical video by its short edge. Filtering only
     // height would exclude 2160×3840 when the user selects 2160p.
     let short_edge = quality_height.filter(|height| {
@@ -3625,6 +3683,14 @@ pub async fn download_video(
     let mut use_subtitles = should_download_subs;
     let mut use_cfb = !cfb_setting.is_empty() && !explicit_cookie_header && !manual_cookie_enabled;
     let mut format_already_simplified = false;
+    let tiktok_selector_active = format_id.is_none()
+        && mode != "audio"
+        && mode != "mute"
+        && matches!(
+            crate::platforms::Platform::from_url(url),
+            Some(crate::platforms::Platform::TikTok)
+        );
+    let mut tiktok_single_stream_tried = false;
     let mut last_was_429 = false;
 
     for attempt in 0..max_attempts {
@@ -4132,7 +4198,25 @@ pub async fn download_video(
                 tracing::warn!("[yt-dlp] login required. Install the browser extension and visit the site while logged in.");
             }
 
-            if stderr_lower.contains("requested format") && stderr_lower.contains("not available")
+            if tiktok_selector_active
+                && !tiktok_single_stream_tried
+                && stderr_lower.contains("postprocessing")
+                && !stderr_lower.contains("requested format")
+            {
+                // Merging the TikTok picture and sound failed. Keep the mp4
+                // output and ask for one H.264 stream, so nothing is merged.
+                tiktok_single_stream_tried = true;
+                if let Some(pos) = base_args.iter().position(|a| a == "-f") {
+                    if let Some(sel) = base_args.get_mut(pos + 1) {
+                        *sel = build_tiktok_single_stream_selector(quality_height);
+                    }
+                }
+                tracing::warn!(
+                    "[yt-dlp] TikTok merge failed on attempt {}, retrying with one H.264 stream",
+                    attempt + 1
+                );
+            } else if stderr_lower.contains("requested format")
+                && stderr_lower.contains("not available")
                 || stderr_lower.contains("ffmpeg") && stderr_lower.contains("not found")
                 || stderr_lower.contains("postprocessing")
             {
@@ -4485,6 +4569,13 @@ async fn run_override_command(
         Some(p) if p.exists() => p,
         _ => find_downloaded_file(output_dir, url).await?,
     };
+    // Some TikTok files still come out as HEVC (no H.264 offered, or the
+    // merge fallback took the default choice). Re-encode those to H.264 + AAC.
+    let file_path = if tiktok_selector_active && ffmpeg_available {
+        crate::core::ffmpeg::ensure_h264_for_playback(file_path).await
+    } else {
+        file_path
+    };
     if download_subtitles {
         ensure_subtitles_next_to_media(output_dir, &file_path, download_started_at, url);
     }
@@ -4775,8 +4866,15 @@ fn translate_ytdlp_error(stderr: &str) -> anyhow::Error {
         );
     }
     if lower.contains("invalid data found when processing input") {
+        // ffmpeg prints this for damaged or cut-off input. Only call it DRM
+        // when the output says so; otherwise the real problem is the merge.
+        if lower.contains("drm") || lower.contains("cenc") {
+            return anyhow!(
+                "Downloaded streams are DRM-protected and cannot be merged. This content is not supported."
+            );
+        }
         return anyhow!(
-            "Downloaded streams are DRM-protected and cannot be merged. This content is not supported."
+            "The video and sound could not be joined. The downloaded file may be damaged. Try again, or choose another quality."
         );
     }
     if lower.contains("nsig extraction failed") || lower.contains("nsig") {
@@ -5378,6 +5476,84 @@ mod tests {
 
         let sel_audio = build_format_selector(Some("140"), None, "audio", true);
         assert_eq!(sel_audio, "140/ba/b");
+    }
+
+    #[test]
+    fn tiktok_selector_prefers_h264_before_any_stream() {
+        let sel = build_tiktok_format_selector(None, true);
+        assert_eq!(
+            sel,
+            "bv*[vcodec~='^(avc|h264)']+ba[ext=m4a]/bv*[vcodec~='^(avc|h264)']+ba/bv*[vcodec!~='^(hvc|hev|bytevc|h265)']+ba/bv*+ba[ext=m4a]/bv*+ba/b/b"
+        );
+
+        let sel_h = build_tiktok_format_selector(Some(720), true);
+        assert!(sel_h.starts_with("bv*[vcodec~='^(avc|h264)'][height<=720]+ba[ext=m4a]/"));
+        assert!(sel_h.ends_with("/b[height<=720]/b"));
+        // The H.264 choice must come before any choice that could be HEVC.
+        let h264_at = sel_h.find("'^(avc|h264)'").unwrap();
+        let plain_at = sel_h
+            .find("bv*[height<=720]+ba[ext=m4a]")
+            .unwrap_or(usize::MAX);
+        assert!(h264_at < plain_at);
+    }
+
+    #[test]
+    fn tiktok_selector_without_ffmpeg_takes_one_h264_file() {
+        let sel = build_tiktok_format_selector(Some(1080), false);
+        assert_eq!(
+            sel,
+            "b[vcodec~='^(avc|h264)'][height<=1080]/b[vcodec!~='^(hvc|hev|bytevc|h265)'][height<=1080]/b[height<=1080]/b"
+        );
+        assert_eq!(
+            build_tiktok_single_stream_selector(None),
+            "b[vcodec~='^(avc|h264)']/b[vcodec!~='^(hvc|hev|bytevc|h265)']/b/b"
+        );
+    }
+
+    #[test]
+    fn tiktok_urls_get_h264_selector_and_other_sites_do_not() {
+        let tt = build_download_format_args(
+            "https://www.tiktok.com/@user/video/123",
+            None,
+            None,
+            "auto",
+            true,
+        );
+        assert_eq!(tt[0], "-f");
+        assert!(tt[1].starts_with("bv*[vcodec~='^(avc|h264)']"));
+
+        let tt_audio = build_download_format_args(
+            "https://www.tiktok.com/@user/video/123",
+            None,
+            None,
+            "audio",
+            true,
+        );
+        assert_eq!(tt_audio[1], "ba/b");
+
+        let yt = build_download_format_args(
+            "https://www.youtube.com/watch?v=abc",
+            None,
+            None,
+            "auto",
+            true,
+        );
+        assert_eq!(yt[1], "bv*+ba[ext=m4a]/bv*+ba/b");
+    }
+
+    #[test]
+    fn merge_failure_is_not_reported_as_drm() {
+        let err = translate_ytdlp_error(
+            "ERROR: Postprocessing: ffmpeg exited with code 1: [mov,mp4,m4a] Invalid data found when processing input",
+        );
+        let msg = err.to_string();
+        assert!(!msg.contains("DRM"), "got: {msg}");
+        assert!(msg.contains("could not be joined"), "got: {msg}");
+
+        let drm = translate_ytdlp_error(
+            "ERROR: Postprocessing: Invalid data found when processing input (cenc encrypted)",
+        );
+        assert!(drm.to_string().contains("DRM-protected"));
     }
 
     #[test]

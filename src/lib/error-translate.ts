@@ -41,6 +41,8 @@ const BACKEND_ERROR_MAP: Record<string, string> = {
     "errors.output_missing",
   "Downloaded streams are DRM-protected and cannot be merged. This content is not supported.":
     "errors.drm_protected",
+  "The video and sound could not be joined. The downloaded file may be damaged. Try again, or choose another quality.":
+    "errors.merge_failed",
   "Course platforms can't be downloaded from a URL. Open the Courses page (requires the Courses plugin and a logged-in account).":
     "errors.course_platform_url",
 };
