@@ -1,0 +1,1 @@
+Bemo Downloader 1.0.4: fixes the Instagram profile video download error, and removes a leftover sample card from the typography settings.
