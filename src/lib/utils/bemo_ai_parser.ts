@@ -160,7 +160,9 @@ export function parseProfileUrl(raw: string): ParsedProfile {
       } else if (pathParts[0]) {
         const reserved = ['watch', 'videos', 'reel', 'groups', 'pages', 'events', 'photo'];
         const isMedia = reserved.includes(pathParts[0].toLowerCase());
-        const username = isMedia ? '' : sanitizeUsername(pathParts[0]);
+        // A share link (facebook.com/share/<id>) names no profile until it is followed by the backend.
+        const isShareLink = pathParts[0].toLowerCase() === 'share';
+        const username = isMedia || isShareLink ? '' : sanitizeUsername(pathParts[0]);
         return {
           platform: 'facebook',
           username,

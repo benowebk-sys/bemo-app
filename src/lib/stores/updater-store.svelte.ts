@@ -47,6 +47,11 @@ export function isUpdateBusy(): boolean {
   return state.phase === "checking" || state.phase === "downloading" || state.phase === "installing";
 }
 
+// A newer version was found and is not installed yet (drives the banner and the Settings dot).
+export function isUpdateOffered(): boolean {
+  return ["available", "downloading", "ready", "installing"].includes(state.phase);
+}
+
 export function updateProgressPercent(): number {
   if (!state.total || state.total <= 0) return 0;
   return Math.min(100, Math.round((state.downloaded / state.total) * 100));

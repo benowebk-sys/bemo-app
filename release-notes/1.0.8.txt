@@ -1,0 +1,1 @@
+Bemo Downloader 1.0.8: Bemo AI reads Facebook share links and full Facebook profile lists, Instagram and TikTok profiles now list their posts in Choose items, and a banner shows when an update is ready with a What's new box after the update.

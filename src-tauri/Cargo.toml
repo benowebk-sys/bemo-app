@@ -13,7 +13,7 @@ resolver = "2"
 
 [package]
 name = "bemo-downloader"
-version = "1.0.7"
+version = "1.0.8"
 description = "Bemo Downloader — Universal Downloader & Media Player"
 authors = ["Belal Mohamed"]
 edition = "2021"

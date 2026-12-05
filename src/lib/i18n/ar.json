@@ -5861,6 +5861,16 @@
     "open_settings": "افتح الإعدادات",
     "dismiss": "تجاهل"
   },
+  "update_banner": {
+    "update_button": "حدّث",
+    "ready": "تم تنزيل التحديث وهو جاهز للتثبيت.",
+    "dismiss": "تجاهل",
+    "dot_label": "يتوفر تحديث"
+  },
+  "whats_new": {
+    "title": "الجديد في {{version}}",
+    "close": "تمام"
+  },
   "misc": {
     "hub": {
       "title": "الأدوات",

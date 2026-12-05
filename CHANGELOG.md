@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.8
+
+- Bemo AI: Facebook share links (facebook.com/share/...) are opened first, so the profile can be listed. Facebook profile lists read further back, and a profile that cannot be read now shows a clear message instead of "No posts found".
+- Bemo AI: Instagram and TikTok profiles list their posts in "Choose items" again. The list follows the profile's post pages, so posts no longer come back empty.
+- Updates: a banner appears at the top when a new version is ready, and the sidebar shows a dot when one is waiting. After an update, a "What's new" box shows the release notes once.
+
 ## 1.0.7
 
 - Bemo AI: after a profile card loads, "Choose items" lists the profile's posts as a thumbnail grid (photo or video badge, caption snippet, date). Tick the posts you want, use Select all or Clear, and "Download selected" downloads only those. The Photos and Videos tabs filter the grid. Download all still works as before.

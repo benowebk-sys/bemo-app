@@ -7,10 +7,74 @@ use serde::Serialize;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::process::{Command, Stdio};
+use std::time::Duration;
 use tauri::command;
 
-const LIST_RANGE: &str = "1-200";
-const MAX_POSTS: usize = 200;
+/// The engine counts files (not posts) for --range. This window is wide enough
+/// to reach the newest posts of a large account, where each post can hold several files.
+const LIST_FILE_RANGE: &str = "1-3000";
+/// Post cap applied after the file window is grouped into posts.
+pub const MAX_POSTS: usize = 1000;
+
+/// Facebook "share" links (facebook.com/share/...) are short redirects. The engine
+/// does not recognise them and stops with "Unsupported URL", so they are followed first.
+pub fn is_facebook_share_link(url: &str) -> bool {
+    url.to_ascii_lowercase().contains("facebook.com/share/")
+}
+
+/// True when a landing address is a profile page (not a login, media or share page).
+fn is_profile_landing(landing: &str) -> bool {
+    let Ok(parsed) = url::Url::parse(landing) else {
+        return false;
+    };
+    let Some(host) = parsed.host_str().map(|h| h.to_ascii_lowercase()) else {
+        return false;
+    };
+    if !(host == "facebook.com" || host.ends_with(".facebook.com")) {
+        return false;
+    }
+    let first = parsed
+        .path_segments()
+        .and_then(|mut segments| segments.find(|s| !s.is_empty()))
+        .map(|s| s.to_ascii_lowercase());
+    let blocked = [
+        "share",
+        "login",
+        "login.php",
+        "checkpoint",
+        "recover",
+        "help",
+        "watch",
+        "reel",
+        "photo",
+        "photo.php",
+        "permalink.php",
+        "groups",
+        "events",
+        "pages",
+    ];
+    match first {
+        Some(segment) => !blocked.contains(&segment.as_str()),
+        None => false,
+    }
+}
+
+/// Follows a Facebook share link and returns the profile address it lands on.
+/// Returns None when the link does not land on a profile, so the caller can refuse it.
+pub async fn resolve_facebook_share_link(link: &str) -> Option<String> {
+    let client = crate::core::http_client::apply_global_proxy(reqwest::Client::builder())
+        .timeout(Duration::from_secs(12))
+        .user_agent(UA)
+        .build()
+        .ok()?;
+    let response = client.get(link).send().await.ok()?;
+    let landing = response.url().as_str().to_string();
+    if is_profile_landing(&landing) {
+        Some(landing)
+    } else {
+        None
+    }
+}
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct ListedPost {
@@ -31,7 +95,24 @@ fn str_field(meta: &Value, keys: &[&str]) -> Option<String> {
     })
 }
 
-/// Reads the "-j" (dump JSON, no download) output of the engine and groups
+/// A metadata field that may be a string or a number (TikTok ids are numbers).
+fn id_field(meta: &Value, key: &str) -> Option<String> {
+    match meta.get(key) {
+        Some(Value::String(s)) if !s.trim().is_empty() => Some(s.trim().to_string()),
+        Some(Value::Number(n)) => Some(n.to_string()),
+        _ => None,
+    }
+}
+
+/// TikTok file records carry no post link, so the post page is built from the
+/// author's unique id and the video id. The web address also serves photo posts.
+fn tiktok_permalink(meta: &Value) -> Option<String> {
+    let user = str_field(meta, &["user"])?;
+    let id = id_field(meta, "id")?;
+    Some(format!("https://www.tiktok.com/@{}/video/{}", user, id))
+}
+
+/// Reads the "-J" (dump JSON, resolved, no download) output of the engine and groups
 /// the file messages by post permalink, keeping the order they first appear.
 pub fn parse_listing(stdout: &str, platform: &str) -> Vec<ListedPost> {
     let mut order: Vec<String> = Vec::new();
@@ -59,6 +140,10 @@ pub fn parse_listing(stdout: &str, platform: &str) -> Vec<ListedPost> {
             }
             _ => match str_field(meta, &["post_url"]) {
                 Some(url) => url,
+                None if platform.eq_ignore_ascii_case("tiktok") => match tiktok_permalink(meta) {
+                    Some(url) => url,
+                    None => continue,
+                },
                 None => continue,
             },
         };
@@ -106,8 +191,19 @@ pub fn parse_listing(stdout: &str, platform: &str) -> Vec<ListedPost> {
         .collect()
 }
 
+/// A listing with no posts is only a real empty account when the engine ran cleanly.
+/// A non-zero exit, or an error line in the engine log, means the read itself failed.
+pub fn listing_read_failed(posts_empty: bool, exit_ok: bool, log: &str) -> bool {
+    if !posts_empty {
+        return false;
+    }
+    let log_has_error = log.to_ascii_lowercase().contains("error]");
+    !exit_ok || log_has_error
+}
+
 /// Lists the recent posts of a profile without downloading anything.
 /// Returns the plain code "LISTING_FAILED" when the engine cannot read the profile.
+/// Returns an empty list only when the read succeeded and the account has no posts.
 #[command]
 pub async fn bemo_ai_list_profile_posts(
     url: String,
@@ -117,6 +213,14 @@ pub async fn bemo_ai_list_profile_posts(
     let gallery_bin = match resolve_gallery_dl(&app_dir) {
         Some(p) => p,
         None => ensure_latest_gallery_dl(&app_dir).await?,
+    };
+
+    let url = if is_facebook_share_link(&url) {
+        resolve_facebook_share_link(&url)
+            .await
+            .ok_or_else(|| "LISTING_FAILED".to_string())?
+    } else {
+        url
     };
 
     let platform = detect_platform_name(&url);
@@ -133,10 +237,13 @@ pub async fn bemo_ai_list_profile_posts(
         &app_dir,
     );
 
+    // "-J" (not "-j") so the engine follows the profile's queued sub-pages
+    // (for example Instagram /posts/ and TikTok posts). With "-j" only the queue
+    // lines come back, so no file records are listed and the profile looks empty.
     let mut args: Vec<String> = vec![
-        "-j".to_string(),
+        "-J".to_string(),
         "--range".to_string(),
-        LIST_RANGE.to_string(),
+        LIST_FILE_RANGE.to_string(),
         "-o".to_string(),
         format!("user-agent={}", UA),
         "--sleep-request".to_string(),
@@ -167,8 +274,9 @@ pub async fn bemo_ai_list_profile_posts(
     .map_err(|_| "LISTING_FAILED".to_string())?;
 
     let stdout = String::from_utf8_lossy(&output.stdout);
+    let log = String::from_utf8_lossy(&output.stderr);
     let posts = parse_listing(&stdout, platform);
-    if posts.is_empty() && !output.status.success() {
+    if listing_read_failed(posts.is_empty(), output.status.success(), &log) {
         return Err("LISTING_FAILED".to_string());
     }
     Ok(posts)
@@ -197,5 +305,83 @@ mod tests {
         assert_eq!(posts[0].caption, "hello  there");
         assert_eq!(posts[0].thumbnail.as_deref(), Some("https://cdn/t.jpg"));
         assert!(posts[1].has_photo && !posts[1].has_video);
+    }
+
+    #[test]
+    fn groups_tiktok_files_by_video_page() {
+        let stdout = concat!(
+            "[3, \"https://cdn/1.jpg\", {\"user\": \"demo\", \"id\": 7301234567890, ",
+            "\"extension\": \"jpg\", \"date\": \"2025-01-02 03:04:05\"}]\n",
+            "[3, \"https://cdn/2.jpg\", {\"user\": \"demo\", ",
+            "\"id\": \"7301234567890\", \"extension\": \"jpg\"}]\n",
+            "[3, \"https://cdn/3.mp4\", {\"user\": \"demo\", \"id\": 7301234567891, \"extension\": \"mp4\"}]\n",
+            "[3, \"https://cdn/4.mp4\", {\"extension\": \"mp4\"}]\n",
+            "[6, \"https://www.tiktok.com/@demo/video/7301234567892\", {\"id\": 7301234567892}]\n",
+        );
+        let posts = parse_listing(stdout, "TikTok");
+        assert_eq!(posts.len(), 2);
+        assert_eq!(
+            posts[0].permalink,
+            "https://www.tiktok.com/@demo/video/7301234567890"
+        );
+        assert_eq!(posts[0].media_count, 2);
+        assert!(posts[0].has_photo && !posts[0].has_video);
+        assert_eq!(posts[0].date.as_deref(), Some("2025-01-02 03:04:05"));
+        assert_eq!(
+            posts[1].permalink,
+            "https://www.tiktok.com/@demo/video/7301234567891"
+        );
+        assert!(posts[1].has_video);
+    }
+
+    #[test]
+    fn recognises_facebook_share_links() {
+        assert!(is_facebook_share_link(
+            "https://www.facebook.com/share/1AbCdEfG/"
+        ));
+        assert!(is_facebook_share_link(
+            "https://m.facebook.com/share/1AbCdEfG"
+        ));
+        assert!(!is_facebook_share_link("https://www.facebook.com/zuck"));
+        assert!(!is_facebook_share_link(
+            "https://www.instagram.com/share/x/"
+        ));
+    }
+
+    #[test]
+    fn accepts_only_profile_landing_pages() {
+        assert!(is_profile_landing("https://www.facebook.com/zuck/"));
+        assert!(is_profile_landing(
+            "https://www.facebook.com/profile.php?id=100000123456789"
+        ));
+        assert!(!is_profile_landing(
+            "https://www.facebook.com/share/1AbCdEfG/"
+        ));
+        assert!(!is_profile_landing(
+            "https://www.facebook.com/login/?next=x"
+        ));
+        assert!(!is_profile_landing("https://www.facebook.com/reel/123"));
+        assert!(!is_profile_landing("https://www.facebook.com/"));
+        assert!(!is_profile_landing("https://example.com/zuck"));
+        assert!(!is_profile_landing("not a url"));
+    }
+
+    #[test]
+    fn empty_listing_is_failed_only_when_the_read_failed() {
+        // A clean run with no posts is a real empty account.
+        assert!(!listing_read_failed(true, true, "[instagram][info] done\n"));
+        // A failed exit, or an error line in the log, is a failed read.
+        assert!(listing_read_failed(true, false, ""));
+        assert!(listing_read_failed(
+            true,
+            true,
+            "[instagram][error] Login required\n"
+        ));
+        // Posts that were read are never a failure, even if the run ended badly.
+        assert!(!listing_read_failed(
+            false,
+            false,
+            "[instagram][error] partial\n"
+        ));
     }
 }

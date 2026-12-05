@@ -5861,6 +5861,16 @@
     "open_settings": "Open Settings",
     "dismiss": "Dismiss"
   },
+  "update_banner": {
+    "update_button": "Update",
+    "ready": "The update is downloaded and ready to install.",
+    "dismiss": "Dismiss",
+    "dot_label": "Update available"
+  },
+  "whats_new": {
+    "title": "What's new in {{version}}",
+    "close": "Got it"
+  },
   "misc": {
     "hub": {
       "title": "Utilities",

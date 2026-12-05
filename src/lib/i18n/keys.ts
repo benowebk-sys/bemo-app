@@ -5215,6 +5215,14 @@ export type TranslationKeys =
   | 'udemy.waiting_code'
   | 'udemy.waiting_code_title'
 
+  | 'update_banner.dismiss'
+  | 'update_banner.dot_label'
+  | 'update_banner.ready'
+  | 'update_banner.update_button'
+
+  | 'whats_new.close'
+  | 'whats_new.title'
+
   | 'ytdlp_missing_banner.dismiss'
   | 'ytdlp_missing_banner.open_settings'
   | 'ytdlp_missing_banner.text'

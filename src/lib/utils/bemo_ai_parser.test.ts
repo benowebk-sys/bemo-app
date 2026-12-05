@@ -54,6 +54,14 @@ describe('bemo_ai_parser', () => {
     expect(parsed.isSpecificMedia).toBe(false);
   });
 
+  it('never names a facebook share link "share"', () => {
+    const parsed = parseProfileUrl('https://www.facebook.com/share/1AbCdEfG/');
+    expect(parsed.platform).toBe('facebook');
+    expect(parsed.username).toBe('');
+    expect(parsed.username).not.toBe('share');
+    expect(parsed.isSpecificMedia).toBe(false);
+  });
+
   it('parses facebook profile URL', () => {
     const raw = 'https://www.facebook.com/bemo_ai.official';
     const parsed = parseProfileUrl(raw);
