@@ -1,0 +1,1 @@
+Bemo Downloader 1.0.10: the Facebook Videos list in Bemo AI no longer stays on "Loading posts"; the list reads the full result, shows a clear message when the page cannot be read, and stops a read that takes longer than 10 minutes.

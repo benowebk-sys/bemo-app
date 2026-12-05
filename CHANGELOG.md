@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.10
+
+- Bemo AI: the Facebook Videos list no longer stays on "Loading posts". The whole result is read, a Facebook login wall or other page error shows the load-failed message instead of an empty account, and a read longer than 10 minutes is stopped.
+
 ## 1.0.9
 
 - Bemo AI: Facebook share links (facebook.com/share/...) are followed one step at a time, so the real profile address is taken from the redirect. The profile name and its posts are found instead of falling back to a Facebook login page.
