@@ -59,21 +59,64 @@ fn is_profile_landing(landing: &str) -> bool {
     }
 }
 
-/// Follows a Facebook share link and returns the profile address it lands on.
-/// Returns None when the link does not land on a profile, so the caller can refuse it.
-pub async fn resolve_facebook_share_link(link: &str) -> Option<String> {
+/// Facebook answers crawler-style requests with the redirect to the real profile.
+/// Browser-style requests can get an error page instead, so both are tried in turn.
+const FACEBOOK_CRAWLER_UA: &str =
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+/// Share links can hop once or twice before the profile address.
+const MAX_SHARE_HOPS: usize = 3;
+
+/// The profile address without tracking parameters. profile.php keeps its query, which holds the id.
+fn profile_address(mut landing: url::Url) -> String {
+    let is_profile_php = landing.path().eq_ignore_ascii_case("/profile.php");
+    landing.set_fragment(None);
+    if !is_profile_php {
+        landing.set_query(None);
+    }
+    landing.to_string()
+}
+
+/// Follows the redirects of a share link one hop at a time, without the client's
+/// automatic redirect following. Automatic following ends on Facebook's login wall
+/// (login/?next=<profile>), which is not a profile, so the profile address is read
+/// from the redirect itself.
+async fn follow_share_hops(link: &str, user_agent: &str) -> Option<String> {
     let client = crate::core::http_client::apply_global_proxy(reqwest::Client::builder())
         .timeout(Duration::from_secs(12))
-        .user_agent(UA)
+        .redirect(reqwest::redirect::Policy::none())
+        .user_agent(user_agent)
         .build()
         .ok()?;
-    let response = client.get(link).send().await.ok()?;
-    let landing = response.url().as_str().to_string();
-    if is_profile_landing(&landing) {
-        Some(landing)
-    } else {
-        None
+    let mut current = url::Url::parse(link).ok()?;
+    for _ in 0..MAX_SHARE_HOPS {
+        let response = client.get(current.clone()).send().await.ok()?;
+        let location = response
+            .headers()
+            .get(reqwest::header::LOCATION)
+            .and_then(|v| v.to_str().ok())?
+            .to_string();
+        let next = current.join(&location).ok()?;
+        if is_profile_landing(next.as_str()) {
+            return Some(profile_address(next));
+        }
+        if !is_facebook_share_link(next.as_str()) {
+            return None;
+        }
+        current = next;
     }
+    None
+}
+
+/// Follows a Facebook share link and returns the profile address it points to.
+/// Returns None when the link does not point to a profile, so the caller can refuse it.
+pub async fn resolve_facebook_share_link(link: &str) -> Option<String> {
+    let link = link.trim();
+    for user_agent in [FACEBOOK_CRAWLER_UA, UA] {
+        if let Some(profile) = follow_share_hops(link, user_agent).await {
+            return Some(profile);
+        }
+    }
+    None
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -346,6 +389,25 @@ mod tests {
         assert!(!is_facebook_share_link(
             "https://www.instagram.com/share/x/"
         ));
+    }
+
+    #[test]
+    fn profile_address_drops_share_tracking_parameters() {
+        let landing = url::Url::parse("https://www.facebook.com/CBCEgypt?rdid=1").unwrap();
+        assert_eq!(profile_address(landing), "https://www.facebook.com/CBCEgypt");
+        let php = url::Url::parse("https://www.facebook.com/profile.php?id=1000&rdid=x").unwrap();
+        assert_eq!(profile_address(php), "https://www.facebook.com/profile.php?id=1000&rdid=x");
+    }
+
+    #[test]
+    fn share_link_never_resolves_to_the_share_or_home_address() {
+        // The landing of a share link must be a profile, never the share page, the login wall or the home page.
+        assert!(!is_profile_landing("https://www.facebook.com/share/1E8oBGndok/"));
+        assert!(!is_profile_landing(
+            "https://www.facebook.com/login/?next=https%3A%2F%2Fwww.facebook.com%2FCBCEgypt"
+        ));
+        assert!(!is_profile_landing("https://facebook.com/"));
+        assert!(is_profile_landing("https://www.facebook.com/CBCEgypt?rdid=abc"));
     }
 
     #[test]

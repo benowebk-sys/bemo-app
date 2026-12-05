@@ -319,10 +319,22 @@ pub struct ResolvedProfileAvatar {
 pub async fn bemo_ai_resolve_facebook_avatar(
     url: String,
 ) -> Result<Option<ResolvedProfileAvatar>, String> {
-    let clean = url.trim().trim_end_matches('/');
-    if clean.is_empty() {
+    let trimmed = url.trim().trim_end_matches('/');
+    if trimmed.is_empty() {
         return Ok(None);
     }
+
+    // A share link names no profile by itself: follow it to the profile first, or give up.
+    // Using the share id as a page name would fetch an unrelated picture.
+    let clean_owned: String = if super::listing::is_facebook_share_link(trimmed) {
+        match super::listing::resolve_facebook_share_link(trimmed).await {
+            Some(profile) => profile.trim_end_matches('/').to_string(),
+            None => return Ok(None),
+        }
+    } else {
+        trimmed.to_string()
+    };
+    let clean = clean_owned.as_str();
 
     let target_url = if clean.ends_with("/avatar") {
         clean.to_string()
