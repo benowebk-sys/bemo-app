@@ -66,7 +66,8 @@ const FACEBOOK_CRAWLER_UA: &str =
 /// Share links can hop once or twice before the profile address.
 const MAX_SHARE_HOPS: usize = 3;
 
-/// The profile address without tracking parameters. profile.php keeps its query, which holds the id.
+/// The profile address without tracking parameters.
+/// profile.php keeps its query, because the id is in the query.
 fn profile_address(mut landing: url::Url) -> String {
     let is_profile_php = landing.path().eq_ignore_ascii_case("/profile.php");
     landing.set_fragment(None);
@@ -394,20 +395,30 @@ mod tests {
     #[test]
     fn profile_address_drops_share_tracking_parameters() {
         let landing = url::Url::parse("https://www.facebook.com/CBCEgypt?rdid=1").unwrap();
-        assert_eq!(profile_address(landing), "https://www.facebook.com/CBCEgypt");
+        assert_eq!(
+            profile_address(landing),
+            "https://www.facebook.com/CBCEgypt"
+        );
         let php = url::Url::parse("https://www.facebook.com/profile.php?id=1000&rdid=x").unwrap();
-        assert_eq!(profile_address(php), "https://www.facebook.com/profile.php?id=1000&rdid=x");
+        assert_eq!(
+            profile_address(php),
+            "https://www.facebook.com/profile.php?id=1000&rdid=x"
+        );
     }
 
     #[test]
     fn share_link_never_resolves_to_the_share_or_home_address() {
-        // The landing of a share link must be a profile, never the share page, the login wall or the home page.
-        assert!(!is_profile_landing("https://www.facebook.com/share/1E8oBGndok/"));
+        // A share link must land on a profile, not the share page, the login wall or the home page.
+        assert!(!is_profile_landing(
+            "https://www.facebook.com/share/1E8oBGndok/"
+        ));
         assert!(!is_profile_landing(
             "https://www.facebook.com/login/?next=https%3A%2F%2Fwww.facebook.com%2FCBCEgypt"
         ));
         assert!(!is_profile_landing("https://facebook.com/"));
-        assert!(is_profile_landing("https://www.facebook.com/CBCEgypt?rdid=abc"));
+        assert!(is_profile_landing(
+            "https://www.facebook.com/CBCEgypt?rdid=abc"
+        ));
     }
 
     #[test]
