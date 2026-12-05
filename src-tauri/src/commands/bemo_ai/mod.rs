@@ -9,6 +9,7 @@ pub mod http;
 pub mod ledger;
 pub mod listing;
 pub mod pull;
+pub mod signin;
 
 use chrono::Utc;
 pub use dispatcher::{DownloadProgress, DownloadResult};
