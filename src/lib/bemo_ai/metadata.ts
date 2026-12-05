@@ -196,7 +196,10 @@ export async function resolveCreatorMetadata(p: ParsedProfile): Promise<CreatorM
         }
       }
 
-      if (!avatar) {
+      // A share link that the backend could not follow to a profile must not be read as a page:
+      // the page it leads to is Facebook's login wall or home page, not the creator's profile.
+      const isShareLink = !p.username && /facebook\.com\/share\//i.test(fbTarget);
+      if (!avatar && !isShareLink) {
         const res = await httpFetch({
           url: fbTarget,
           headers: {

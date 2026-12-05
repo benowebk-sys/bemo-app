@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { decodeHtmlEntities, resolveCreatorMetadata } from './metadata';
+import { parseProfileUrl } from '$lib/utils/bemo_ai_parser';
 import * as bemoAiApi from '$lib/api/bemo_ai';
 
 vi.mock('$lib/api/bemo_ai', () => ({
@@ -45,6 +46,17 @@ describe('bemo_ai metadata extraction', () => {
     expect(meta?.avatar).toBe('https://scontent.cdninstagram.com/avatar.jpg');
     expect(meta?.meta).toContain('16M followers');
     expect(meta?.meta).toContain('463 posts');
+  });
+
+  it('does not read a Facebook share link as a page when it cannot be followed', async () => {
+    vi.mocked(bemoAiApi.httpFetch).mockClear();
+    vi.mocked(bemoAiApi.resolveFacebookAvatar).mockResolvedValueOnce(null);
+
+    const meta = await resolveCreatorMetadata(parseProfileUrl('https://www.facebook.com/share/1E8oBGndok/'));
+
+    expect(bemoAiApi.httpFetch).not.toHaveBeenCalled();
+    expect(meta?.name).toBe('Facebook');
+    expect(JSON.stringify(meta)).not.toContain('1E8oBGndok/avatar');
   });
 
   it('extracts X/Twitter metadata from vxtwitter endpoint', async () => {
