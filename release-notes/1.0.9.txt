@@ -1,0 +1,1 @@
+Bemo Downloader 1.0.9: Bemo AI follows Facebook share links to the real profile, so the profile name and its posts are found, and share links no longer fall back to a Facebook login page.

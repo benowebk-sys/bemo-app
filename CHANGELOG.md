@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.9
+
+- Bemo AI: Facebook share links (facebook.com/share/...) are followed one step at a time, so the real profile address is taken from the redirect. The profile name and its posts are found instead of falling back to a Facebook login page.
+- Bemo AI: the share id is no longer used as a page name, and a share page that cannot be followed is skipped instead of failing the whole profile.
+
 ## 1.0.8
 
 - Bemo AI: Facebook share links (facebook.com/share/...) are opened first, so the profile can be listed. Facebook profile lists read further back, and a profile that cannot be read now shows a clear message instead of "No posts found".
