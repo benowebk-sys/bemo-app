@@ -95,7 +95,24 @@ fn str_field(meta: &Value, keys: &[&str]) -> Option<String> {
     })
 }
 
-/// Reads the "-j" (dump JSON, no download) output of the engine and groups
+/// A metadata field that may be a string or a number (TikTok ids are numbers).
+fn id_field(meta: &Value, key: &str) -> Option<String> {
+    match meta.get(key) {
+        Some(Value::String(s)) if !s.trim().is_empty() => Some(s.trim().to_string()),
+        Some(Value::Number(n)) => Some(n.to_string()),
+        _ => None,
+    }
+}
+
+/// TikTok file records carry no post link, so the post page is built from the
+/// author's unique id and the video id. The web address also serves photo posts.
+fn tiktok_permalink(meta: &Value) -> Option<String> {
+    let user = str_field(meta, &["user"])?;
+    let id = id_field(meta, "id")?;
+    Some(format!("https://www.tiktok.com/@{}/video/{}", user, id))
+}
+
+/// Reads the "-J" (dump JSON, resolved, no download) output of the engine and groups
 /// the file messages by post permalink, keeping the order they first appear.
 pub fn parse_listing(stdout: &str, platform: &str) -> Vec<ListedPost> {
     let mut order: Vec<String> = Vec::new();
@@ -123,6 +140,10 @@ pub fn parse_listing(stdout: &str, platform: &str) -> Vec<ListedPost> {
             }
             _ => match str_field(meta, &["post_url"]) {
                 Some(url) => url,
+                None if platform.eq_ignore_ascii_case("tiktok") => match tiktok_permalink(meta) {
+                    Some(url) => url,
+                    None => continue,
+                },
                 None => continue,
             },
         };
@@ -216,8 +237,11 @@ pub async fn bemo_ai_list_profile_posts(
         &app_dir,
     );
 
+    // "-J" (not "-j") so the engine follows the profile's queued sub-pages
+    // (for example Instagram /posts/ and TikTok posts). With "-j" only the queue
+    // lines come back, so no file records are listed and the profile looks empty.
     let mut args: Vec<String> = vec![
-        "-j".to_string(),
+        "-J".to_string(),
         "--range".to_string(),
         LIST_FILE_RANGE.to_string(),
         "-o".to_string(),
@@ -281,6 +305,33 @@ mod tests {
         assert_eq!(posts[0].caption, "hello  there");
         assert_eq!(posts[0].thumbnail.as_deref(), Some("https://cdn/t.jpg"));
         assert!(posts[1].has_photo && !posts[1].has_video);
+    }
+
+    #[test]
+    fn groups_tiktok_files_by_video_page() {
+        let stdout = concat!(
+            "[3, \"https://cdn/1.jpg\", {\"user\": \"demo\", \"id\": 7301234567890, ",
+            "\"extension\": \"jpg\", \"date\": \"2025-01-02 03:04:05\"}]\n",
+            "[3, \"https://cdn/2.jpg\", {\"user\": \"demo\", ",
+            "\"id\": \"7301234567890\", \"extension\": \"jpg\"}]\n",
+            "[3, \"https://cdn/3.mp4\", {\"user\": \"demo\", \"id\": 7301234567891, \"extension\": \"mp4\"}]\n",
+            "[3, \"https://cdn/4.mp4\", {\"extension\": \"mp4\"}]\n",
+            "[6, \"https://www.tiktok.com/@demo/video/7301234567892\", {\"id\": 7301234567892}]\n",
+        );
+        let posts = parse_listing(stdout, "TikTok");
+        assert_eq!(posts.len(), 2);
+        assert_eq!(
+            posts[0].permalink,
+            "https://www.tiktok.com/@demo/video/7301234567890"
+        );
+        assert_eq!(posts[0].media_count, 2);
+        assert!(posts[0].has_photo && !posts[0].has_video);
+        assert_eq!(posts[0].date.as_deref(), Some("2025-01-02 03:04:05"));
+        assert_eq!(
+            posts[1].permalink,
+            "https://www.tiktok.com/@demo/video/7301234567891"
+        );
+        assert!(posts[1].has_video);
     }
 
     #[test]
