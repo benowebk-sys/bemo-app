@@ -7,7 +7,15 @@
     loadSettings,
     saveSettings,
   } from '$lib/stores/bemo_ai_settings_store.svelte';
-  import { detectBrowsers, extractBrowserCookies, type DetectedBrowser } from '$lib/api/bemo_ai';
+  import {
+    detectBrowsers,
+    extractBrowserCookies,
+    signInOpen,
+    signInRemove,
+    signInStatus,
+    type DetectedBrowser,
+    type SignInStatus,
+  } from '$lib/api/bemo_ai';
   import { showToast } from '$lib/stores/toast-store.svelte';
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
@@ -18,6 +26,12 @@
   let detectedBrowsers = $state<DetectedBrowser[]>([]);
   let saving = $state(false);
   let testingBridge = $state(false);
+  let signIns = $state<Record<string, SignInStatus>>({});
+  const signInSites = [
+    { platform: 'instagram', name: 'Instagram' },
+    { platform: 'facebook', name: 'Facebook' },
+  ];
+  const pollingSignIns = new Set<string>();
 
   let isDirty = $derived(
     outputDir.trim() !== getOutputDir().trim() ||
@@ -36,7 +50,56 @@
     } catch (err) {
       console.warn('Failed to detect browsers:', err);
     }
+
+    for (const site of signInSites) {
+      await refreshSignIn(site.platform);
+    }
   });
+
+  async function refreshSignIn(platform: string) {
+    try {
+      signIns = { ...signIns, [platform]: await signInStatus(platform) };
+    } catch (err) {
+      console.warn('Failed to read sign-in status:', err);
+    }
+  }
+
+  // Keeps checking while the sign-in window is open, then stops on its own.
+  async function watchSignIn(platform: string) {
+    if (pollingSignIns.has(platform)) return;
+    pollingSignIns.add(platform);
+    try {
+      for (let i = 0; i < 450; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        await refreshSignIn(platform);
+        if (!signIns[platform]?.waiting) break;
+      }
+    } finally {
+      pollingSignIns.delete(platform);
+    }
+  }
+
+  async function handleSignIn(platform: string, name: string) {
+    try {
+      await signInOpen(platform);
+      await refreshSignIn(platform);
+      void watchSignIn(platform);
+    } catch (err: unknown) {
+      const msg = typeof err === 'string' ? err : err instanceof Error ? err.message : `Could not open the ${name} sign-in`;
+      showToast('error', msg);
+    }
+  }
+
+  async function handleSignOut(platform: string, name: string) {
+    try {
+      await signInRemove(platform);
+      await refreshSignIn(platform);
+      showToast('success', `Saved ${name} sign-in removed`);
+    } catch (err: unknown) {
+      const msg = typeof err === 'string' ? err : err instanceof Error ? err.message : `Could not remove the ${name} sign-in`;
+      showToast('error', msg);
+    }
+  }
 
   async function browseOutputDir() {
     try {
@@ -126,6 +189,45 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <div class="section-header" style="margin-top: var(--space-4);">
+    <span class="section-header-title">INSTAGRAM AND FACEBOOK SIGN-IN</span>
+  </div>
+
+  <div class="surface-card sm-group">
+    {#each signInSites as site (site.platform)}
+      {@const status = signIns[site.platform]}
+      <div class="sm-row">
+        <div class="sm-label-col">
+          <span class="sm-title">{site.name} sign-in</span>
+          <span class="sm-desc">
+            {#if status?.waiting}
+              Finish signing in to {site.name} in the window that opened. It closes by itself when done.
+            {:else if status?.signed_in}
+              Signed in. Private posts and videos on {site.name} can be listed and downloaded.
+            {:else}
+              Sign in once inside Bemo to list private posts and videos. Chrome and Edge logins cannot be read from outside.
+            {/if}
+          </span>
+        </div>
+        <div class="sm-action-col">
+          {#if status?.signed_in && !status?.waiting}
+            <button type="button" class="btn btn-ghost" onclick={() => handleSignOut(site.platform, site.name)}>
+              Remove sign-in
+            </button>
+          {/if}
+          <button
+            type="button"
+            class="btn btn-secondary"
+            onclick={() => handleSignIn(site.platform, site.name)}
+            disabled={status?.waiting}
+          >
+            {status?.signed_in ? 'Sign in again' : `Sign in to ${site.name}`}
+          </button>
+        </div>
+      </div>
+    {/each}
   </div>
 
   <div class="section-header" style="margin-top: var(--space-4);">

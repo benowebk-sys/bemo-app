@@ -180,6 +180,24 @@ export async function detectBrowsers(): Promise<DetectedBrowser[]> {
   return await invoke<DetectedBrowser[]>('bemo_ai_detect_browsers');
 }
 
+export interface SignInStatus {
+  platform: string;
+  signed_in: boolean;
+  waiting: boolean;
+}
+
+export async function signInStatus(platform: string): Promise<SignInStatus> {
+  return await invoke<SignInStatus>('bemo_ai_sign_in_status', { platform });
+}
+
+export async function signInOpen(platform: string): Promise<void> {
+  await invoke('bemo_ai_sign_in_open', { platform });
+}
+
+export async function signInRemove(platform: string): Promise<void> {
+  await invoke('bemo_ai_sign_in_remove', { platform });
+}
+
 export async function extractBrowserCookies(
   browserId: string,
   platform: string
