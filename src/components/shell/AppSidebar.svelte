@@ -5,6 +5,7 @@
   import BemoBrand from "$components/brand/BemoBrand.svelte";
   import type { NavItem } from "$lib/nav-config";
   import { isMac } from "$lib/platform";
+  import { get } from "svelte/store";
 
   interface Props {
     primaryNav?: NavItem[];
@@ -13,6 +14,7 @@
     badgeLabel?: string;
     badgeCount?: number;
     collapsed?: boolean;
+    updateAvailable?: boolean;
     onToggleCollapsed?: () => void;
   }
 
@@ -23,6 +25,7 @@
     badgeLabel = "",
     badgeCount = 0,
     collapsed = false,
+    updateAvailable = false,
     onToggleCollapsed,
   }: Props = $props();
 
@@ -49,6 +52,16 @@
 
   function itemTitle(item: NavItem): string {
     return item.label || (item.labelKey ? $t(item.labelKey) : "");
+  }
+
+  function showsUpdateDot(item: NavItem): boolean {
+    return item.href === "/settings" && updateAvailable;
+  }
+
+  function itemAriaLabel(item: NavItem, title: string): string | undefined {
+    if (item.badge === "downloads" && badgeCount > 0) return `${title} (${badgeLabel})`;
+    if (showsUpdateDot(item)) return `${title} (${get(t)("update_banner.dot_label")})`;
+    return title;
   }
 
   let tip = $state<{ text: string; top: number; edge: number } | null>(null);
@@ -91,7 +104,7 @@
     class="mac-nav-item"
     class:active
     title={collapsed ? undefined : title}
-    aria-label={item.badge === "downloads" && badgeCount > 0 ? `${title} (${badgeLabel})` : title}
+    aria-label={itemAriaLabel(item, title)}
     aria-current={active ? "page" : undefined}
     onmouseenter={(e) => showTip(e, title)}
     onmouseleave={hideTip}
@@ -102,6 +115,9 @@
     <span class="mac-nav-label">{title}</span>
     {#if item.badge === "downloads" && badgeCount > 0}
       <span class="mac-nav-badge live">{badgeLabel}</span>
+    {/if}
+    {#if showsUpdateDot(item)}
+      <span class="mac-nav-update-dot" aria-hidden="true"></span>
     {/if}
   </a>
 {/snippet}
@@ -314,6 +330,22 @@
     .mac-sidebar-collapse-kbd {
       display: none;
     }
+  }
+
+  .mac-nav-update-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .collapsed .mac-nav-update-dot,
+  :global([data-sidebar="collapsed"]) .mac-nav-update-dot {
+    position: absolute;
+    top: 7px;
+    inset-inline-end: 10px;
+    box-shadow: 0 0 0 2px var(--sidebar-bg, var(--bg));
   }
 
   .mac-rail-tip {

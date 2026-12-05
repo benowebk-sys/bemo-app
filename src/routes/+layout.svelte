@@ -9,12 +9,13 @@
   import { listen } from "@tauri-apps/api/event";
   import { initDownloadListener } from "$lib/stores/download-listener";
   import { getCounts } from "$lib/stores/download-store.svelte";
-  import { scheduleStartupUpdateCheck } from "$lib/stores/updater-store.svelte";
+  import { scheduleStartupUpdateCheck, isUpdateOffered } from "$lib/stores/updater-store.svelte";
   import { getSettings, loadSettings } from "$lib/stores/settings-store.svelte";
   import { queueExternalPrefill, type ExternalUrlEvent } from "$lib/stores/external-url-store.svelte";
   import Toast from "$components/toast/Toast.svelte";
   import AppSidebar from "$components/shell/AppSidebar.svelte";
   import AppToolbar from "$components/shell/AppToolbar.svelte";
+  import UpdateBanner from "$components/update/UpdateBanner.svelte";
   import CommandPalette from "$components/shell/CommandPalette.svelte";
   import GlobalDownloadBar from "$components/download/GlobalDownloadBar.svelte";
   import { setCommandPaletteItems } from "$lib/stores/command-palette-store.svelte";
@@ -43,6 +44,7 @@
   let ytdlpDismissed = $state(false);
   let ytdlpMissing = $derived(isDepsChecked() && !isYtdlpAvailable());
   let showOnboarding = $derived(needsOnboarding());
+  let updateOffered = $derived(isUpdateOffered());
 
   let counts = $derived(getCounts());
   let badgeLabel = $derived(counts.badge > 99 ? "99+" : String(counts.badge));
@@ -60,6 +62,7 @@
   let ShortcutsDialog = $state<any>(null);
   let LegalDialog = $state<any>(null);
   let RecoveryDialog = $state<any>(null);
+  let WhatsNewDialog = $state<any>(null);
 
   function handleExternalUrlEvent(event: Omit<ExternalUrlEvent, "id">) {
     if (event.action === "prefill") {
@@ -149,6 +152,9 @@
     });
     import("$components/dialog/RecoveryDialog.svelte").then((m) => {
       RecoveryDialog = m.default;
+    });
+    import("$components/update/WhatsNewDialog.svelte").then((m) => {
+      WhatsNewDialog = m.default;
     });
 
     refreshYtdlpStatus();
@@ -356,10 +362,12 @@
     {badgeLabel}
     badgeCount={counts.badge}
     collapsed={sidebarCollapsed}
+    updateAvailable={updateOffered}
     onToggleCollapsed={toggleSidebar}
   />
 
   <div class="shell-body">
+    <UpdateBanner />
     <AppToolbar />
 
     {#if ytdlpMissing && !ytdlpDismissed}
@@ -419,6 +427,10 @@
 
 {#if RecoveryDialog}
   <RecoveryDialog />
+{/if}
+
+{#if WhatsNewDialog && settings && !showOnboarding}
+  <WhatsNewDialog />
 {/if}
 
 <style>
