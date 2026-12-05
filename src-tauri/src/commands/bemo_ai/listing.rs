@@ -6,6 +6,7 @@ use super::fetcher::{ensure_latest_gallery_dl, resolve_gallery_dl};
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::HashMap;
+use std::io::Read;
 use std::process::{Command, Stdio};
 use std::time::Duration;
 use tauri::command;
@@ -158,14 +159,36 @@ fn tiktok_permalink(meta: &Value) -> Option<String> {
 
 /// Reads the "-J" (dump JSON, resolved, no download) output of the engine and groups
 /// the file messages by post permalink, keeping the order they first appear.
+/// Splits engine output into its records. The "-J" dump is one JSON array, printed
+/// over several lines. Older one-record-per-line output is read line by line.
+fn listing_records(stdout: &str) -> Vec<Value> {
+    if let Ok(Value::Array(items)) = serde_json::from_str::<Value>(stdout.trim()) {
+        if items.first().is_some_and(Value::is_array) {
+            return items;
+        }
+    }
+    stdout
+        .lines()
+        .filter_map(|line| serde_json::from_str::<Value>(line.trim()).ok())
+        .collect()
+}
+
+/// True when the engine caught an error while reading (for example a login wall).
+/// Its dump then holds a record with code -1 and an "error" field, and exits 0.
+pub fn engine_reported_error(stdout: &str) -> bool {
+    listing_records(stdout).iter().any(|value| {
+        value.as_array().is_some_and(|arr| {
+            arr.first().and_then(Value::as_i64) == Some(-1)
+                && arr.get(1).is_some_and(|m| m.get("error").is_some())
+        })
+    })
+}
+
 pub fn parse_listing(stdout: &str, platform: &str) -> Vec<ListedPost> {
     let mut order: Vec<String> = Vec::new();
     let mut posts: HashMap<String, ListedPost> = HashMap::new();
 
-    for line in stdout.lines() {
-        let Ok(value) = serde_json::from_str::<Value>(line.trim()) else {
-            continue;
-        };
+    for value in listing_records(stdout) {
         let Some(arr) = value.as_array() else {
             continue;
         };
@@ -303,27 +326,92 @@ pub async fn bemo_ai_list_profile_posts(
     }
     args.push(url);
 
-    let output = tauri::async_runtime::spawn_blocking(move || {
-        let mut cmd = Command::new(&gallery_bin);
-        cmd.args(&args).stdin(Stdio::null());
-        #[cfg(target_os = "windows")]
-        {
-            use std::os::windows::process::CommandExt;
-            cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
-        }
-        cmd.output()
-    })
-    .await
-    .map_err(|_| "LISTING_FAILED".to_string())?
-    .map_err(|_| "LISTING_FAILED".to_string())?;
+    let run = tauri::async_runtime::spawn_blocking(move || run_engine(&gallery_bin, &args))
+        .await
+        .map_err(|_| "LISTING_FAILED".to_string())??;
 
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    let log = String::from_utf8_lossy(&output.stderr);
-    let posts = parse_listing(&stdout, platform);
-    if listing_read_failed(posts.is_empty(), output.status.success(), &log) {
+    if run.timed_out {
+        return Err("LISTING_FAILED".to_string());
+    }
+    let posts = parse_listing(&run.stdout, platform);
+    let engine_error = engine_reported_error(&run.stdout);
+    if listing_read_failed(posts.is_empty(), run.exit_ok && !engine_error, &run.stderr) {
         return Err("LISTING_FAILED".to_string());
     }
     Ok(posts)
+}
+
+/// Longest wait for one engine read. A Facebook walk pauses between requests, so a large
+/// account can take a while; past this the read is stopped and reported as failed.
+const LISTING_TIMEOUT: Duration = Duration::from_secs(600);
+
+struct EngineRun {
+    stdout: String,
+    stderr: String,
+    exit_ok: bool,
+    timed_out: bool,
+}
+
+/// Runs the engine with a time limit. Output is read on helper threads so a large
+/// dump cannot block the child, and the child is killed when the limit passes.
+fn run_engine(bin: &std::path::Path, args: &[String]) -> Result<EngineRun, String> {
+    let mut cmd = Command::new(bin);
+    cmd.args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
+    }
+    let mut child = cmd.spawn().map_err(|_| "LISTING_FAILED".to_string())?;
+
+    let child_out = child.stdout.take();
+    let child_err = child.stderr.take();
+    let out_reader = std::thread::spawn(move || {
+        let mut buf = Vec::new();
+        if let Some(mut pipe) = child_out {
+            let _ = pipe.read_to_end(&mut buf);
+        }
+        buf
+    });
+    let err_reader = std::thread::spawn(move || {
+        let mut buf = Vec::new();
+        if let Some(mut pipe) = child_err {
+            let _ = pipe.read_to_end(&mut buf);
+        }
+        buf
+    });
+
+    let deadline = std::time::Instant::now() + LISTING_TIMEOUT;
+    let (exit_ok, timed_out) = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break (status.success(), false),
+            Ok(None) => {
+                if std::time::Instant::now() >= deadline {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    break (false, true);
+                }
+                std::thread::sleep(Duration::from_millis(250));
+            }
+            Err(_) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                break (false, false);
+            }
+        }
+    };
+
+    let stdout = out_reader.join().unwrap_or_default();
+    let stderr = err_reader.join().unwrap_or_default();
+    Ok(EngineRun {
+        stdout: String::from_utf8_lossy(&stdout).into_owned(),
+        stderr: String::from_utf8_lossy(&stderr).into_owned(),
+        exit_ok,
+        timed_out,
+    })
 }
 
 #[cfg(test)]
@@ -456,5 +544,39 @@ mod tests {
             false,
             "[instagram][error] partial\n"
         ));
+    }
+
+    #[test]
+    fn reads_the_pretty_printed_dump_as_one_array() {
+        // The "-J" dump is a single JSON array printed over several lines.
+        let records = serde_json::json!([
+            [2, {"username": "demo"}],
+            [3, "https://cdn/a.mp4", {"post_url": "https://www.facebook.com/x/videos/1/", "extension": "mp4", "date": "2024-01-02 03:04:05"}],
+            [3, "https://cdn/b.jpg", {"post_url": "https://www.facebook.com/x/photos/2/", "extension": "jpg"}]
+        ]);
+        let stdout = serde_json::to_string_pretty(&records).unwrap();
+        assert!(stdout.lines().count() > 3);
+        let posts = parse_listing(&stdout, "Facebook");
+        assert_eq!(posts.len(), 2);
+        assert!(posts[0].has_video && !posts[0].has_photo);
+        assert!(posts[1].has_photo && !posts[1].has_video);
+    }
+
+    #[test]
+    fn engine_error_record_is_a_failed_read_not_an_empty_account() {
+        // A login wall: the engine exits 0 and writes only an error record.
+        let stdout = serde_json::to_string_pretty(&serde_json::json!([
+            [-1, {"error": "AuthRequired", "message": "You must be logged in"}]
+        ]))
+        .unwrap();
+        assert!(engine_reported_error(&stdout));
+        assert!(parse_listing(&stdout, "Facebook").is_empty());
+        assert!(listing_read_failed(true, !engine_reported_error(&stdout), ""));
+
+        // A clean empty dump is a real empty account.
+        assert!(!engine_reported_error("[]"));
+        assert!(!engine_reported_error(""));
+        let clean = "[2, {\"username\": \"demo\"}]\n";
+        assert!(!engine_reported_error(clean));
     }
 }
