@@ -388,19 +388,40 @@ pub fn bemo_ai_load_profiles(platform: String) -> Result<Vec<Profile>, String> {
     Ok(platform_profiles)
 }
 
+const FACEBOOK_SHARE_LINK_REFUSED: &str =
+    "Could not open this Facebook share link. Paste the profile's own link instead.";
+
 #[command]
-pub fn bemo_ai_save_profile(platform: String, url: String) -> Result<String, String> {
+pub async fn bemo_ai_save_profile(platform: String, url: String) -> Result<String, String> {
     validate_profile_platform(&platform)?;
-    let _storage_guard = BEMO_AI_STORAGE_LOCK
-        .lock()
-        .unwrap_or_else(|p| p.into_inner());
 
     let raw_input = url.trim().to_string();
     if raw_input.is_empty() {
         return Err("URL or username cannot be empty".to_string());
     }
 
-    let url = normalize_profile_url(&platform, &raw_input);
+    // Share links are followed before the storage lock is taken, so the lock is never held over the network.
+    let profile_input = if platform == "facebook" && listing::is_facebook_share_link(&raw_input) {
+        listing::resolve_facebook_share_link(&raw_input)
+            .await
+            .ok_or_else(|| FACEBOOK_SHARE_LINK_REFUSED.to_string())?
+    } else {
+        raw_input
+    };
+
+    save_profile_locked(platform, &profile_input)
+}
+
+fn save_profile_locked(platform: String, raw_input: &str) -> Result<String, String> {
+    let _storage_guard = BEMO_AI_STORAGE_LOCK
+        .lock()
+        .unwrap_or_else(|p| p.into_inner());
+
+    let url = normalize_profile_url(&platform, raw_input);
+    // A share link must never be stored as a profile (it used to be saved under the name "share").
+    if platform == "facebook" && listing::is_facebook_share_link(&url) {
+        return Err(FACEBOOK_SHARE_LINK_REFUSED.to_string());
+    }
     let config_dir = bemo_ai_dir()?;
     let profiles_file = config_dir.join("profiles.json");
 
