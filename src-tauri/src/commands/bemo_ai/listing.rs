@@ -571,7 +571,11 @@ mod tests {
         .unwrap();
         assert!(engine_reported_error(&stdout));
         assert!(parse_listing(&stdout, "Facebook").is_empty());
-        assert!(listing_read_failed(true, !engine_reported_error(&stdout), ""));
+        assert!(listing_read_failed(
+            true,
+            !engine_reported_error(&stdout),
+            ""
+        ));
 
         // A clean empty dump is a real empty account.
         assert!(!engine_reported_error("[]"));
