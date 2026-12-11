@@ -4,9 +4,16 @@ Bemo Downloader is a Windows desktop downloader and media toolbox, built with Ta
 
 It downloads video, audio, images, documents and course material from supported sites, keeps a history of what you grabbed, and can be extended with plugins from the built-in Store. Bemo AI is the assistant inside the app.
 
-Developer: Belal Mohamed (belalmohamedyousry@gmail.com)
+Developer: Belal Mohamed
 
-This is a private project for personal use. It is not published or licensed for redistribution.
+License: GPL-3.0. See [LICENSE](LICENSE). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Bemo Downloader is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3, as published by the Free Software Foundation. It comes with no warranty. See the LICENSE file for the full text.
+
+## Credits
+
+- Bemo Downloader is developed by Belal Mohamed.
+- Bemo Downloader is derived from LibreGet (https://github.com/OpenSelena/libreget), an independent fork of OmniGet (https://github.com/tonhowtf/omniget) by Antonio Leandro. LibreGet is maintained by Igect (https://github.com/igect). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the upstream notice.
 
 ## Stack
 
@@ -50,6 +57,8 @@ The signing key lives in the repository secrets `TAURI_SIGNING_PRIVATE_KEY` and 
 The Store lists plugins from a bundled snapshot (`src-tauri/store/registry.json`). The registry address is set in one constant, `STORE_REGISTRY_URL`, in `src-tauri/src/commands/plugins.rs`.
 
 ## Third-party software
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full list.
 
 - gallery-dl, licensed under GPL-2.0 (https://github.com/mikf/gallery-dl). The Windows installer carries the official `gallery-dl_windows.exe` build from https://github.com/gdl-org/builds as a fallback. The app uses it when the download of the latest version fails. The file is fetched by the installer workflow at build time and is not stored in the repository.
 
