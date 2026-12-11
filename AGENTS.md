@@ -1,6 +1,6 @@
 # Bemo Downloader Agent Instructions
 
-This file is the working reference for AI agents in this repository. Bemo Downloader is a private desktop app by Belal Mohamed (belalmohamedyousry@gmail.com).
+This file is the working reference for AI agents in this repository. Bemo Downloader is a desktop app by Belal Mohamed, licensed under GPL-3.0 (see LICENSE).
 
 ---
 

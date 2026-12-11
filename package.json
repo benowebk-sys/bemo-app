@@ -3,7 +3,7 @@
   "version": "1.0.10",
   "private": true,
   "description": "Bemo Downloader - universal downloader and media player (private build)",
-  "author": "Belal Mohamed <belalmohamedyousry@gmail.com>",
+  "author": "Belal Mohamed",
   "type": "module",
   "packageManager": "pnpm@10.29.3",
   "scripts": {
@@ -30,7 +30,7 @@
     "test": "vitest run",
     "test:watch": "vitest"
   },
-  "license": "UNLICENSED",
+  "license": "GPL-3.0",
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource/dm-sans": "^5.3.0",

@@ -45,7 +45,6 @@
             </div>
             <p class="about-tagline">{$t("about.tagline")}</p>
             <p class="about-desc">{$t("about.description")}</p>
-            <span class="about-build">com.belalmohamed.bemodownloader</span>
             {#if buildDetails}
                 <span class="about-build">{buildDetails}</span>
             {/if}
@@ -70,8 +69,6 @@
         <dl class="about-developer-list">
             <dt>{$t("about.developer_label")}</dt>
             <dd>Belal Mohamed</dd>
-            <dt>{$t("about.email_label")}</dt>
-            <dd><a href="mailto:belalmohamedyousry@gmail.com">belalmohamedyousry@gmail.com</a></dd>
         </dl>
     </section>
 
